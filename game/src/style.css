@@ -1,0 +1,72 @@
+/**
+ * 全局 reset + 默认主题（paper-noir 法庭速写风格）
+ *
+ * 详细 design tokens 见 ./styles/tokens.css
+ *
+ * M1 阶段：只切全局色调与字体，不重写各组件样式（旧组件内的硬编码颜色仍在）。
+ * 后续 M2-M7 会逐个组件套用 token 重写。
+ */
+
+@import './styles/tokens.css';
+/* 像素复古字体（仅主界面使用）—— 本地打包，不依赖 CDN */
+@import './styles/fonts.css';
+
+:root {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-base);
+  color-scheme: light;
+  background: var(--paper-bg);
+  color: var(--ink-black);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper-bg);
+  /* dd.html 圆点纹理：24px 网格，每点 2px */
+  background-image: radial-gradient(var(--paper-bg-deep) 2px, transparent 2px);
+  background-size: 24px 24px;
+  color: var(--ink-black);
+  user-select: none;
+}
+
+/* 羊皮纸径向渐变叠加：四角略暗、中心略亮，模拟纸张厚度感（在圆点之上加 vignette） */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.05) 120%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+#app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* 滚动条也走 paper-noir 风格（Webkit） */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--paper-bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink-black);
+  border: 2px solid var(--paper-bg-deep);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-graphite);
+}

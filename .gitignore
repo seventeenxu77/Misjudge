@@ -1,0 +1,25 @@
+# ── 依赖 ──
+node_modules/
+
+# ── 构建产物 ──
+dist/
+game/dist/
+
+# ── 打包 / 临时产物 ──
+*.zip
+_pkg/
+.tmp*
+*.tmp
+
+# ── Claude 内部状态（会话存档等，不公开） ──
+.claude/
+
+# ── 私人 / 无关内容（如需上传可删掉本行） ──
+错题本/
+
+# ── 编辑器 / 系统 ──
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.log

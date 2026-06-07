@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "slug": "card_gavel_silence",
+    "name": "敲锤禁言",
+    "side": "法官",
+    "type": "功能牌",
+    "cost": { "type": "手牌", "amount": 1 },
+    "description": "消耗 1 张手牌，从本回合双方已出的所有牌中选一张移除（点击后高亮可选目标）。",
+    "effect": { "kind": "remove", "targetKind": "card" }
+  },
+  {
+    "id": 2,
+    "slug": "card_intimidate",
+    "name": "施威",
+    "side": "法官",
+    "type": "效果型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "对一名陪审员施加 +3 倾向（让其更倾向有罪）。",
+    "effect": { "kind": "leaning", "targetKind": "juror", "delta": 3 }
+  },
+  {
+    "id": 3,
+    "slug": "card_amphetamine",
+    "name": "精神亢奋",
+    "side": "法官",
+    "type": "效果型",
+    "cost": { "type": "药片", "amount": 1 },
+    "description": "卡牌队列加入一个 ×2 的增幅 token；下一张普通牌打出时消耗 1 个 token，效果数值翻倍。可叠加（2 张 = 下面 2 张牌各 ×2）。",
+    "effect": { "kind": "push_modifier", "targetKind": "none", "multiplierToken": 2 }
+  },
+  {
+    "id": 4,
+    "slug": "card_guidance",
+    "name": "引导",
+    "side": "法官",
+    "type": "效果型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "对所有【社恐】陪审员施加 +2 倾向。",
+    "effect": { "kind": "leaning", "targetKind": "trait", "delta": 2 }
+  },
+  {
+    "id": 5,
+    "slug": "card_evidence_decisive",
+    "name": "决定性证据",
+    "side": "原告",
+    "type": "指认型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "原告呈递关键证据，对一名陪审员施加 +3 倾向（指认被告有罪）。",
+    "effect": { "kind": "leaning", "targetKind": "juror", "delta": 3 }
+  },
+  {
+    "id": 6,
+    "slug": "card_moral_accusation",
+    "name": "道德指控",
+    "side": "原告",
+    "type": "指认型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "原告诉诸道德，对所有【狂躁症】陪审员施加 +2 倾向。",
+    "effect": { "kind": "leaning", "targetKind": "trait", "delta": 2 }
+  },
+  {
+    "id": 7,
+    "slug": "card_reasonable_doubt",
+    "name": "合理怀疑",
+    "side": "被告",
+    "type": "效果型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "被告律师指出原告陈词漏洞，给全体陪审员 -2 倾向（推向无罪）。",
+    "effect": { "kind": "leaning", "targetKind": "side", "delta": -2 }
+  },
+  {
+    "id": 8,
+    "slug": "card_counter_testimony",
+    "name": "反诉证词",
+    "side": "被告",
+    "type": "指认型",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "被告反驳关键证词，对一名陪审员施加 -3 倾向。",
+    "effect": { "kind": "leaning", "targetKind": "juror", "delta": -3 }
+  },
+  {
+    "id": 9,
+    "slug": "card_witness_whistleblower",
+    "name": "证人：内部举报人",
+    "side": "原告",
+    "type": "证人牌",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "传唤公司前会计出庭。证词揭示空壳公司全部交易细节，对一名陪审员施加 +4 倾向。",
+    "effect": { "kind": "witness", "targetKind": "juror", "delta": 4, "witnessId": 1 }
+  },
+  {
+    "id": 10,
+    "slug": "card_witness_victim",
+    "name": "证人：受害者家属",
+    "side": "原告",
+    "type": "证人牌",
+    "cost": { "type": "免费", "amount": 0 },
+    "description": "让被骗老人的女儿出庭作证。她对被告的声讨让所有陪审员倾向 +2。",
+    "effect": { "kind": "witness", "targetKind": "side", "delta": 2, "witnessId": 2 }
+  }
+]

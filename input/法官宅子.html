@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MisJudge - 法官宅邸 (女仆对话版)</title>
+    <style>
+        /* =========================================================
+           1. 全局变量与核心画风
+           ========================================================= */
+        :root {
+            --bg-paper: #f4f1ea;   
+            --ink-black: #1a1a1a; 
+            --accent-gold: #c5a880; 
+            --accent-gold-light: #f2e9dc;
+            --accent-gold-dark: #8b7153;
+            --accent-red: #c1292e;
+
+            --border-heavy: 3px solid var(--ink-black); 
+            --border-normal: 1px solid var(--ink-black);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", Courier, monospace; user-select: none; }
+
+        body {
+            background-color: #050505; 
+            color: var(--ink-black);
+            height: 100vh; width: 100vw; overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: var(--ink-black); }
+
+        /* =========================================================
+           2. 顶部 HUD
+           ========================================================= */
+        #hud-layer {
+            height: 60px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; border-bottom: var(--border-heavy); background: #fff; z-index: 100; flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .back-btn { background: #fff; border: 2px solid var(--ink-black); border-bottom: 5px solid var(--ink-black); border-radius: 4px; padding: 5px 15px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.1s; transform: translateY(0); }
+        .back-btn:active { border-bottom: 2px solid var(--ink-black); transform: translateY(3px); background: #e0e0e0;}
+        .court-title { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 10px; margin-left: 20px;}
+        .hud-stats { display: flex; gap: 15px; font-size: 14px; font-weight: bold; color: #555; background: #e2dcd0; padding: 8px 15px; border: 2px solid var(--ink-black); box-shadow: inset 3px 3px 5px rgba(0,0,0,0.1); border-radius: 4px; }
+        .hud-stats span { border-right: 2px dashed #bbb; padding-right: 15px; }
+        .hud-stats span:last-child { border-right: none; padding-right: 0;}
+        .hud-stats strong { color: var(--ink-black); font-size: 16px; text-shadow: 1px 1px 0px #fff;}
+
+        /* =========================================================
+           3. 真实场景：光影双页笔记本
+           ========================================================= */
+        #scene-wrapper {
+            flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px;
+            position: relative;
+        }
+
+        #scene-wrapper::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            /* 暗示台灯的顶光 */
+            background: radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.15) 0%, transparent 70%);
+            pointer-events: none; z-index: 1;
+        }
+
+        #book-container {
+            width: 100%; max-width: 1300px; height: 100%; max-height: 800px;
+            background-color: var(--ink-black); 
+            border-radius: 10px; position: relative; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 0 2px rgba(255,255,255,0.1); 
+            display: flex; padding: 15px; gap: 0px; 
+            z-index: 2;
+        }
+
+        .book-page {
+            flex: 1; background: var(--bg-paper); position: relative;
+            background-image: 
+                linear-gradient(rgba(17,17,17,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17,17,17,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            padding: 40px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .book-page > * { position: relative; z-index: 10; }
+
+        #page-left {
+            border-radius: 5px 0 0 5px; border-right: 1px solid #dcdcdc; 
+            box-shadow: inset -25px 0 25px rgba(0,0,0,0.06); 
+            align-items: center; justify-content: center; gap: 40px;
+        }
+        #page-left::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            pointer-events: none; z-index: 1;
+            background: linear-gradient(to right, rgba(0,0,0,0.02) 0%, rgba(255,255,255,0.7) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.15) 90%, rgba(0,0,0,0.6) 100%);
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.5); border-right: 1px solid rgba(0,0,0,0.8); 
+        }
+
+        #page-right {
+            flex: 2.2; border-radius: 0 5px 5px 0; 
+        }
+        #page-right::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            pointer-events: none; z-index: 1;
+            background: linear-gradient(to left, rgba(0,0,0,0.02) 0%, rgba(255,255,255,0.7) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.15) 90%, rgba(0,0,0,0.6) 100%);
+            box-shadow: inset 2px 0 3px rgba(255,255,255,0.8);
+        }
+
+
+        /* ==================== 内部元素样式 ==================== */
+
+        /* --- 左页：法官精神状态区 --- */
+        .player-text-box {
+            width: 80%; max-width: 320px; background: #fff; border: 3px solid var(--accent-gold-dark);
+            padding: 20px; font-family: monospace; font-size: 14px; line-height: 1.6; font-weight: bold;
+            color: var(--ink-black); box-shadow: 6px 6px 0 rgba(197,168,128,0.3);
+            text-align: justify; position: relative; margin-bottom: 10px; height: fit-content;
+        }
+        .player-text-box::after {
+            content: ""; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+            border-top: 15px solid var(--accent-gold-dark); border-left: 10px solid transparent; border-right: 10px solid transparent;
+        }
+        
+        .player-card {
+            width: 200px; height: 280px; background: #fff; border: var(--border-heavy);
+            box-shadow: -8px 8px 0 rgba(0,0,0,0.1); display: flex; flex-direction: column;
+            padding: 10px; position: relative;
+        }
+        .p-photo { flex: 1; border: var(--border-normal); background: #eee; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 40px; margin-bottom: 15px; position: relative;}
+        .p-name { font-size: 18px; font-weight: 900; text-align: center;}
+        .p-role { font-size: 11px; font-weight: bold; background: var(--ink-black); color: var(--accent-gold); display: inline-block; padding: 2px 8px; margin-top: 5px; margin-bottom: 5px; align-self: center;}
+
+        /* 🚨 嵌套在法官卡牌里的压力指示器 */
+        .stress-indicator {
+            position: absolute; bottom: 10px; left: 10px; right: 10px;
+            background: #fff; border: 2px solid var(--accent-red); padding: 5px;
+        }
+        .s-title { font-size: 10px; font-weight: bold; color: var(--accent-red); display: flex; justify-content: space-between; margin-bottom: 4px;}
+        .s-bar { width: 100%; height: 8px; background: #eee; border: 1px solid var(--ink-black); }
+        .s-fill { width: 85%; height: 100%; background: var(--accent-red); }
+
+
+        /* --- 右页上半部：交互核心 --- */
+        #interaction-core {
+            display: flex; gap: 40px; align-items: center; margin-bottom: 40px; flex: 1; justify-content: center;
+        }
+
+        .npc-stack {
+            display: flex; flex-direction: column; gap: 20px; align-items: center; width: 300px;
+        }
+
+        .npc-card {
+            width: 220px; height: 300px; background: #fff; border: var(--border-heavy);
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.1); display: flex; flex-direction: column;
+            padding: 15px; position: relative;
+        }
+        .npc-card::before { content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 60px; height: 20px; background: rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.2); z-index: 20; }
+        .npc-photo { flex: 1; border: var(--border-normal); background: #ddd; display: flex; justify-content: center; align-items: center; font-size: 50px; margin-bottom: 15px;}
+        .npc-name { font-size: 20px; font-weight: 900; text-align: center;}
+        .npc-role { font-size: 12px; font-weight: bold; color: var(--accent-gold-dark); margin-top: 4px; text-align: center; border-bottom: 1px dashed var(--accent-gold-dark); padding-bottom: 2px;}
+
+        .npc-text-box {
+            width: 100%; background: #fff; border: 3px solid var(--accent-gold-dark);
+            padding: 15px 20px; font-family: monospace; font-size: 14px; font-style: italic; font-weight: bold;
+            color: var(--ink-black); box-shadow: 6px 6px 0 rgba(197,168,128,0.3);
+            text-align: center; transition: 0.3s; position: relative; line-height: 1.5; height: fit-content;
+        }
+        .npc-text-box::before {
+            content: ""; position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            border-bottom: 15px solid var(--accent-gold-dark); border-left: 10px solid transparent; border-right: 10px solid transparent;
+        }
+
+        /* 交互文本框 */
+        .interactive-text-box {
+            flex: 1; max-width: 350px; background: #fff; 
+            border: 3px solid var(--accent-gold-dark); 
+            padding: 20px 25px; font-family: monospace; font-size: 14px; font-weight: bold; font-style: italic;
+            line-height: 1.8; color: var(--ink-black); 
+            box-shadow: 6px 6px 0 rgba(197,168,128,0.3); 
+            display: flex; flex-direction: column; justify-content: center;
+            transition: 0.3s; position: relative; height: fit-content;
+        }
+        .interactive-text-box::after {
+            content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 10px; background: rgba(0,0,0,0.1); border-radius: 5px;
+        }
+
+        .keyword-btn {
+            font-weight: 900; color: var(--ink-black); border: 2px solid var(--ink-black); font-style: normal;
+            padding: 2px 6px; border-radius: 4px; cursor: pointer; background: transparent;
+            display: inline-block; line-height: 1.2; box-shadow: 2px 2px 0 #ccc; transition: 0.15s; margin: 0 4px;
+        }
+        .keyword-btn:hover { background: var(--ink-black); color: #fff; box-shadow: 2px 2px 0 var(--accent-gold); transform: translateY(-2px);}
+        .keyword-btn:active { transform: translateY(1px); box-shadow: none; }
+        
+        .keyword-locked { color: #999; border-color: #999; box-shadow: none; cursor: not-allowed;}
+        .keyword-locked:hover { background: transparent; color: #999; transform: none;}
+
+
+        /* --- 3C. 右页下半部：队列卡牌 --- */
+        #roster-zone {
+            display: flex; gap: 20px; padding-top: 20px; border-top: 2px dashed #ccc;
+            overflow-x: auto; padding-bottom: 10px; justify-content: center;
+        }
+
+        .npc-card-small {
+            width: 130px; height: 180px; background: #fff; border: 2px dashed #999;
+            display: flex; flex-direction: column; padding: 8px; position: relative;
+            cursor: pointer; transition: all 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+            filter: grayscale(80%) opacity(0.7); flex-shrink: 0; box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+        }
+        .npc-card-small::before { content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 40px; height: 12px; background: rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.2); z-index: 10; }
+        .npc-card-small:hover { filter: grayscale(10%) opacity(1); transform: translateY(-5px); box-shadow: 6px 6px 0 rgba(0,0,0,0.15); }
+        
+        .npc-card-small.active {
+            border: 3px solid var(--accent-gold-dark); filter: grayscale(0%) opacity(1);
+            transform: translateY(-5px); box-shadow: 6px 6px 0 var(--accent-gold-dark); cursor: default;
+        }
+        .npc-card-small.active::before { border-color: var(--accent-gold-dark); }
+
+        .n-s-photo { flex: 1; border: 1px solid #ccc; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 24px; margin-bottom: 8px; }
+        .n-s-name { font-size: 13px; font-weight: 900; text-align: center;}
+        .n-s-role { font-size: 9px; font-weight: bold; color: #666; text-align: center; margin-top: 2px;}
+
+    </style>
+</head>
+<body>
+
+    <header id="hud-layer">
+        <div style="display: flex; align-items: center; gap: 30px;">
+            <button class="back-btn"><span>⬅</span> 返回大厅</button>
+            <div class="court-title">🏠 法官宅邸 <span>|</span> <span style="font-size: 16px; color:#666;">私人书房</span></div>
+        </div>
+        <div class="hud-stats">
+            <span>当前可用资金: <strong>¥ 2000</strong></span>
+        </div>
+    </header>
+
+    <div id="scene-wrapper">
+        <div id="book-container">
+
+            <!-- ================= 左页：法官区 ================= -->
+            <div class="book-page" id="page-left">
+                <div class="player-text-box">
+                    "这是漫长的一天。我的精神已经濒临崩溃。如果带着这种状态走上明天的法庭，任何风吹草动都会要了我的命。"
+                </div>
+                <div class="player-card">
+                    <div class="p-photo">
+                        ⚖️
+                        <div class="stress-indicator">
+                            <div class="s-title"><span>MENTAL STRESS</span> <span>85/100</span></div>
+                            <div class="s-bar"><div class="s-fill"></div></div>
+                        </div>
+                    </div>
+                    <div class="p-name">法官阁下</div>
+                    <div class="p-role">最高法院</div>
+                </div>
+            </div>
+
+            <!-- ================= 右页：交互区 ================= -->
+            <div class="book-page" id="page-right">
+                
+                <div id="interaction-core">
+                    
+                    <!-- NPC 堆叠区 -->
+                    <div class="npc-stack">
+                        <div class="npc-card">
+                            <div class="npc-photo" id="active-photo">🍷</div>
+                            <div class="npc-info">
+                                <div class="npc-name" id="active-name">私人管家</div>
+                                <div class="npc-role" id="active-role">贴身女仆</div>
+                            </div>
+                        </div>
+
+                        <div class="npc-text-box" id="dialogue-box">
+                            "老爷，您看起来非常疲惫。今晚是需要给您准备一些威士忌，还是整理一下您的私人保险箱？"
+                        </div>
+                    </div>
+
+                    <!-- 互动超链接文本框 -->
+                    <div class="interactive-text-box" id="options-box">
+                        <p>管家安静地站在书桌旁等候吩咐。</p>
+                        <p>你可以推掉一切事务，让她准备 <span class="keyword-btn" onclick="alert('执行休假！压力值降低 30 点。')">酒精和热水浴</span> (压力 -30)。</p>
+                        <p>或者趁夜深人静，让她把那些 <span class="keyword-btn keyword-locked">私人藏品和受贿卷宗</span> (未上线) 拿出来翻阅。</p>
+                        <p style="margin-top: 15px;">又或者，你只是需要一个人陪你 <span class="keyword-btn keyword-locked">深夜冥想梳理关系</span> (未上线)？</p>
+                    </div>
+
+                </div>
+
+                <!-- 底部人员队列 -->
+                <div id="roster-zone">
+                    <div class="npc-card-small active" onclick="focusCard(0)" id="small-card-0">
+                        <div class="n-s-photo">🍷</div>
+                        <div class="n-s-name">贴身女仆</div>
+                        <div class="n-s-role">私人管家</div>
+                    </div>
+
+                    <!-- 预留其他宅邸访客 -->
+                    <div class="npc-card-small" style="opacity: 0.3; filter: grayscale(100%); cursor: not-allowed;">
+                        <div class="n-s-photo">💼</div>
+                        <div class="n-s-name">黑市私商</div>
+                        <div class="n-s-role">深夜密访 (未解锁)</div>
+                    </div>
+
+                    <div class="npc-card-small" style="opacity: 0.3; filter: grayscale(100%); cursor: not-allowed;">
+                        <div class="n-s-photo">⚕️</div>
+                        <div class="n-s-name">私人医生</div>
+                        <div class="n-s-role">暗中出诊 (未解锁)</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

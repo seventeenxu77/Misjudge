@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "caseId": 1,
+    "giver": "商会说客",
+    "giverType": "fixed",
+    "resident": true,
+    "location": "blackmarket",
+    "side": "被告",
+    "reward": { "kind": "money", "value": 5000 },
+    "title": "保住凡德比尔特",
+    "desc": "亚瑟是制药集团的台柱，他要是倒了，跟他做生意的人都得喝西北风。让陪审团判他无罪——五千块现金，外加日后好处。"
+  },
+  {
+    "id": 2,
+    "caseId": 1,
+    "giver": "媒体主编",
+    "giverType": "fixed",
+    "resident": true,
+    "location": "news",
+    "side": "原告",
+    "reward": { "kind": "authority", "value": 12 },
+    "title": "给民众一个交代",
+    "desc": "一个富豪醉驾烧死流浪汉，还想花钱脱罪？判他有罪，我把这案子做成全城头条，你的威望我包了。"
+  }
+]

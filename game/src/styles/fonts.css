@@ -1,0 +1,24 @@
+/**
+ * 像素复古字体 —— 仅主界面（MainMenu / SettingsPanel）使用。
+ *
+ * 本地打包（OFL 开源协议），不依赖 Google Fonts CDN，保证离线 / itch.io / 本地双击可用。
+ * 字体文件位于 ../assets/fonts/，由 Vite 处理 url() 指纹化。
+ *
+ * 游戏其余部分仍用 paper-noir 的 Courier（见 tokens.css 的 --font-mono），不受影响。
+ */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/VT323-Regular.ttf') format('truetype');
+}

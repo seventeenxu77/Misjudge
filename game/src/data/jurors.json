@@ -1,0 +1,21 @@
+[
+  { "id": 1, "slug": "j_violence", "name": "布鲁诺", "traits": ["暴力狂"], "baseLeaning": 0, "buffsSelfApplies": [{ "kind": "leaning", "delta": 3 }], "dimensions": { "justice": "punitive", "gender": "patriarchal" } },
+  { "id": 2, "slug": "j_demagogue", "name": "加里", "traits": ["煽动家"], "baseLeaning": 0, "buffsContagious": [{ "kind": "amplify", "magnitude": 1 }], "dimensions": { "justice": "punitive", "class": "populist" } },
+  { "id": 3, "slug": "j_introvert", "name": "艾琳", "traits": ["社恐"], "baseLeaning": -2, "buffsSelfApplies": [{ "kind": "amplify", "magnitude": -1 }], "bonds": [{ "withId": 9, "type": "enemy" }], "dimensions": { "justice": "lenient", "gender": "pro_women" } },
+  { "id": 4, "slug": "j_manic", "name": "罗杰", "traits": ["狂躁症"], "baseLeaning": 0, "buffsSelfApplies": [{ "kind": "random_swing", "range": 2 }], "dimensions": { "justice": "punitive" } },
+  { "id": 5, "slug": "j_neutral_a", "name": "蒙塔古", "traits": [], "baseLeaning": 1, "dimensions": { "justice": "punitive", "class": "elitist" } },
+  { "id": 6, "slug": "j_neutral_b", "name": "杰克", "traits": [], "baseLeaning": -1, "bonds": [{ "withId": 8, "type": "lover" }], "dimensions": { "justice": "lenient", "class": "populist" } },
+  { "id": 7, "slug": "j_neutral_c", "name": "雷蒙德", "traits": ["游说者"], "baseLeaning": 2, "dimensions": { "justice": "punitive", "gender": "patriarchal" } },
+  { "id": 8, "slug": "j_neutral_d", "name": "索菲亚", "traits": [], "baseLeaning": -3, "bonds": [{ "withId": 6, "type": "lover" }], "dimensions": { "justice": "lenient", "gender": "pro_women" } },
+  { "id": 9, "slug": "j_lawyer", "name": "西奥多", "traits": [], "baseLeaning": 2, "buffsContagious": [{ "kind": "leaning", "delta": 1 }], "bonds": [{ "withId": 3, "type": "enemy" }], "dimensions": { "justice": "punitive", "class": "elitist" } },
+  { "id": 10, "slug": "j_violence2", "name": "戈登", "traits": ["暴力狂"], "baseLeaning": 1, "buffsSelfApplies": [{ "kind": "leaning", "delta": 2 }], "bonds": [{ "withId": 11, "type": "nemesis" }], "dimensions": { "justice": "punitive", "gender": "patriarchal" } },
+  { "id": 11, "slug": "j_demagogue2", "name": "戴夫", "traits": ["煽动家"], "baseLeaning": -1, "buffsContagious": [{ "kind": "amplify", "magnitude": 2 }], "bonds": [{ "withId": 10, "type": "nemesis" }], "dimensions": { "justice": "lenient", "class": "populist" } },
+  { "id": 12, "slug": "j_introvert2", "name": "克莱尔", "traits": ["社恐"], "baseLeaning": -1, "buffsSelfApplies": [{ "kind": "amplify", "magnitude": -1 }], "dimensions": { "justice": "lenient", "gender": "pro_women" } },
+
+  { "id": 13, "slug": "e_moretti", "name": "维托·莫雷蒂", "traits": [], "baseLeaning": 3, "recruitable": false, "bonds": [{ "withId": 14, "type": "lover" }], "dimensions": { "justice": "punitive", "class": "elitist" } },
+  { "id": 14, "slug": "e_lucia", "name": "露西娅·莫雷蒂", "traits": [], "baseLeaning": 2, "recruitable": false, "bonds": [{ "withId": 13, "type": "lover" }], "dimensions": { "justice": "punitive", "gender": "patriarchal" } },
+  { "id": 15, "slug": "e_dockson", "name": "雷·多克森", "traits": ["暴力狂"], "baseLeaning": 2, "recruitable": false, "buffsSelfApplies": [{ "kind": "leaning", "delta": 2 }], "dimensions": { "justice": "punitive" } },
+  { "id": 16, "slug": "e_pike", "name": "哈罗德·派克", "traits": [], "baseLeaning": 1, "recruitable": false, "dimensions": { "justice": "punitive", "class": "elitist" } },
+  { "id": 17, "slug": "e_voss", "name": "格蕾塔·沃斯", "traits": ["煽动家"], "baseLeaning": 2, "recruitable": false, "buffsContagious": [{ "kind": "amplify", "magnitude": 1 }], "dimensions": { "justice": "punitive", "politics": "right" } },
+  { "id": 18, "slug": "e_crane", "name": "塞缪尔·克兰", "traits": [], "baseLeaning": 3, "recruitable": false, "dimensions": { "justice": "punitive", "class": "elitist" } }
+]

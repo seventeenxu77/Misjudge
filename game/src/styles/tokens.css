@@ -1,0 +1,142 @@
+/**
+ * Design Tokens — paper-noir 法庭速写风格
+ *
+ * 全局 CSS 变量，所有组件应通过 var(--xxx) 引用，不要再硬编码颜色/字号/间距。
+ *
+ * 灵感来源：羊皮纸 + 油墨黑 + 朱砂红印章 + 打字机字体
+ * 视觉关键词：硬核纸本、粗黑边、偏移阴影、几何砝码、速写感
+ */
+
+:root {
+  /* ─────────────────────────────────────────────
+   * 色板（核心 4 色 + 灰阶）
+   * ───────────────────────────────────────────── */
+
+  /** 主背景：羊皮纸米黄 */
+  --paper-bg: #f4f1ea;
+  /** 次级背景：纯白（卡片/面板底） */
+  --paper-white: #ffffff;
+  /** 略深羊皮纸：用于次要面板/已禁用区/对话框背景 */
+  --paper-bg-deep: #ebe5d6;
+
+  /** 主墨色：油墨黑（文字+边框+底座） */
+  --ink-black: #111111;
+  /** 次墨色：石墨灰（次要文字、metadata） */
+  --ink-graphite: #555555;
+  /** 灰墨：辅助标签、placeholder */
+  --ink-mute: #888888;
+  /** 浅灰边：空位、未选中虚线 */
+  --ink-faint: #aaaaaa;
+
+  /** 强调红：朱砂印章 / 危险 / 有罪砝码 / 法槌阴影 */
+  --accent-red: #c1292e;
+  --accent-red-dark: #8c1d22;
+  --accent-red-light: #f5d6d8;
+
+  /** 强调绿：古朴绿 / 安全 / 无罪砝码 / 顺民意 */
+  --accent-green: #2e8540;
+  --accent-green-dark: #1f5e2c;
+  --accent-green-light: #d6e8da;
+
+  /** 强调黄：羊皮纸高亮（可选） */
+  --accent-amber: #b8860b;
+
+  /** 暖金系：新闻媒体中心「双页笔记本」专用（柔和做旧金 —— 封面烫金/对话框边） */
+  --accent-gold: #c5a880;
+  --accent-gold-light: #f2e9dc;
+  --accent-gold-dark: #8b7153;
+
+  /** 舞台深黑：聚光场景背景（媒体中心暗室密谈感，笔记本漂浮其上） */
+  --stage-black: #050505;
+
+  /* ─────────────────────────────────────────────
+   * 字体
+   * ───────────────────────────────────────────── */
+
+  /** 主字体：Courier 打字机感（所有 UI 默认） */
+  --font-mono: 'Courier New', Courier, 'Noto Sans Mono CJK SC', monospace;
+  /** 备用：中文标题或长正文不适合 monospace 时 */
+  --font-sans: 'Noto Sans CJK SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+
+  --font-size-xs: 10px;
+  --font-size-sm: 11px;
+  --font-size-base: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 28px;
+
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  /* ─────────────────────────────────────────────
+   * 边框 / 阴影 / 圆角
+   * ───────────────────────────────────────────── */
+
+  /** 粗黑边（卡牌/portrait/主面板） */
+  --border-thick: 3px solid var(--ink-black);
+  /** 中粗边（中等强调） */
+  --border-medium: 2px solid var(--ink-black);
+  /** 细边（次要分割） */
+  --border-thin: 1px solid var(--ink-black);
+  /** 虚线边（空位/未激活） */
+  --border-dashed: 2px dashed var(--ink-black);
+  /** 浅虚线（更弱的占位） */
+  --border-dashed-light: 1px dashed var(--ink-faint);
+
+  /** 偏移阴影（paper-noir 标志性 4x4 死阴影） */
+  --shadow-card: 4px 4px 0 var(--ink-black);
+  /** 红阴影（法槌按钮等关键操作） */
+  --shadow-red: 4px 4px 0 var(--accent-red);
+  /** 小阴影（按钮 hover/小元素） */
+  --shadow-sm: 2px 2px 0 var(--ink-black);
+  /** 按下时偏移量减半（用于 transform） */
+  --shadow-pressed: 2px 2px 0 var(--ink-black);
+
+  /** paper-noir 风格通常使用直角；圆角变量保留为 0 */
+  --radius-none: 0;
+  --radius-sm: 2px;
+
+  /* ─────────────────────────────────────────────
+   * 间距
+   * ───────────────────────────────────────────── */
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+
+  /* ─────────────────────────────────────────────
+   * 页面布局尺寸
+   * ───────────────────────────────────────────── */
+
+  --hud-height: 60px;
+  --judge-zone-height: 260px;
+  --left-zone-width: 200px;
+  --right-zone-width: 380px;
+  --draw-area-width: 200px;
+  --action-area-width: 180px;
+  --portrait-width: 130px;
+  --portrait-height: 190px;
+  --card-width: 130px;
+  --card-height: 190px;
+  --card-played-width: 120px;
+  --card-played-height: 170px;
+  --evidence-slot-width: 130px;
+  --evidence-slot-height: 190px;
+  --scale-zone-width: 380px;
+  --juror-slot-height: 65px;
+  --jury-grid-cols: 3;
+
+  /* ─────────────────────────────────────────────
+   * 动效
+   * ───────────────────────────────────────────── */
+
+  --transition-fast: 0.1s ease-out;
+  --transition-base: 0.2s ease-out;
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  /** dd.html 弹性回弹缓动：用于卡牌/陪审员/portrait hover 上浮 */
+  --transition-bouncy: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}

@@ -1,0 +1,112 @@
+{
+  "$comment": "MisJudge 已锁定的锚点数值——设计层面已确定、不可随意改动的常量。修改任意一项前必须先与用户确认。代码侧实际消费见 game/src/data/balance.ts（须与本文件保持一致）。",
+  "$lastUpdated": "2026-06-05",
+  "$version": "2.0.1（庭审重构：密约 + 四阶段 + 四阶段敲锤 + 证人血量；陪审团改庭前布阵 + 浮动规模 + 敌方 cases.json 点名）",
+
+  "judge": {
+    "$comment": "法官身体与寿命",
+    "initialLifespanMonths": 36,
+    "maxLifespanMonths": 60,
+    "heartAttackThreshold": 100,
+    "heartAttackLimit": 3,
+    "heartAttackStressReduction": 30,
+    "heartAttackLifePenalty": 2,
+    "medicalTechExtensionMonths": [3, 6, 12, 36]
+  },
+
+  "trial": {
+    "$comment": "庭审循环（2.0 四阶段）。旧版 rounds:5 / *CardsPerRound* / judgeCardsPerRoundMax 已废弃。pillCost 在四阶段下的消耗与 06 耦合，待重定。",
+    "structure": "four-phase",
+    "phases": ["证人引出", "交叉问询", "庭审辩驳", "总结陈词"],
+    "debateSubRounds": 2,
+    "judgeDrawPerTurn": 3,
+    "judgeHandLimit": 5,
+    "objectionQuota": 2,
+    "supportQuota": 2,
+    "hammerPerfectMultiplier": 2,
+    "hammerNormalMultiplier": 1,
+    "winThreshold": "majority of seated（场上实到 N 人需 > N/2 票；N 随陪审团规模浮动）",
+    "tieDefault": "被告无罪（疑罪从无）"
+  },
+
+  "covenant": {
+    "$comment": "庭前密约（2.0 新增）。每次庭审前三选一，决定有利方向与胜负目标。",
+    "options": ["支持原告", "支持被告", "顺应民意"],
+    "favorableDirection": "密约无罪 → 负方向；密约有罪 → 正方向（贯穿法官牌符号；敌方倾向改用 cases.json 点名陪审员的自带 baseLeaning，不再由密约翻符号）"
+  },
+
+  "jury": {
+    "$comment": "陪审团构成（2.0.1 重设计 2026-06-05）：盘面 3×4=12 封顶，每场实际规模浮动。敌方由 cases.json 点名（jurorId+座位+数量、随难度），玩家从名册挑 ≤ 空席数 的自选陪审员填剩余空席、可不填满（空席=无人无票）。具体档位数值见 待办设计.md §2。旧版『固定 12=6敌对+6自选 / 敌对随机占位 / 案件结束后在事务所调座位』已废弃。",
+    "boardRows": 3,
+    "boardCols": 4,
+    "boardSlotsMax": 12,
+    "totalSeatsPerCase": "案件定（cases.json），3×4=12 封顶",
+    "hostileSource": "authored（cases.json 的 enemyJury: [{ jurorId, row, col }]），随难度增减",
+    "hostileLeaning": "用 cases.json 点名陪审员的自带 baseLeaning（不再按密约翻符号）",
+    "hostileLocked": "庭前布阵阶段敌方钉死不可动；不可被玩家收买/策反",
+    "chosen": "玩家从全局名册挑 ≤ 空席数 填入，可不填满",
+    "actualSize": "浮动 = 敌方数 + 我方填入数（≤ 12）",
+    "bonds": "相邻羁绊 lover/enemy/nemesis 只在同阵营之间结算（需 side 守卫）",
+    "arrangeTiming": "庭审前『庭前布阵』（与密约并列的庭前设定，非四阶段之一）；事务所只买/招人进名册",
+    "seatOrder": "left-to-right, top-to-bottom"
+  },
+
+  "witness": {
+    "$comment": "证人（2.0 双维度：属性=方向 + 血量=强度）",
+    "maxHP": 20,
+    "zeroHPVoidsTestimony": true,
+    "interrogateDamage": [2, 3],
+    "defendHeal": [2, 3],
+    "attributeSlotsFixed": [2, 3],
+    "attributeSlotsLatent": [2, 3]
+  },
+
+  "case": {
+    "$comment": "案件月数",
+    "durationNormal": 1,
+    "durationMedium": 3,
+    "durationBoss": 5,
+    "bossExclusive": true
+  },
+
+  "card": {
+    "$comment": "卡牌系统（2.0：删精神亢奋 token 队列；新增 5 维度轴）。维度走路线乙——只做匹配/分组，方向写死在卡。",
+    "typeCount": 6,
+    "types": ["指认型", "效果型", "功能牌", "特权", "证人牌", "剧情牌"],
+    "dimensionAxes": ["justice", "politics", "gender", "class", "religion"],
+    "leaningBaseMin": -10,
+    "leaningBaseMax": 10,
+    "deltaMin": -3,
+    "deltaMax": 3,
+    "deltaType": "integer"
+  },
+
+  "blackmarket": {
+    "$comment": "黑市与赎买",
+    "comboTriggerCount": 3,
+    "ransomNextCaseOpinionMultiplier": 0.5,
+    "finalTrialUnlockEvidence": 55,
+    "finalTrialForceEvidence": 85
+  },
+
+  "stamina": {
+    "$comment": "体力与行动半径（见 systems/10）",
+    "max": 100,
+    "initial": 100,
+    "monthlyRecover": 30,
+    "vacationStressReduction": 30,
+    "vacationStaminaRestoreToMax": true,
+    "walkStressCost": 10,
+    "monthEndAutoTeleport": "residence",
+    "monthEndTeleportConsumesStamina": false
+  },
+
+  "entity": {
+    "$comment": "实体主键规则",
+    "idType": "number",
+    "idSource": "Excel auto-increment",
+    "exceptions": {
+      "dialogueId": "string (YAML key, 人类可读)"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "name": "奥利弗·斯通",
+    "role": "媒体主编",
+    "photo": "📰",
+    "portrait": "editor",
+    "dialogue": "大人光临寒舍，有什么独家内幕？满城的报纸都在等你的料呢。",
+    "options": [
+      {
+        "prefix": "你是想查阅今天的",
+        "keyword": "头版新闻",
+        "suffix": "？",
+        "action": "flavor",
+        "reply": "（你翻开还散着油墨味的报纸，头版照旧是些不痛不痒的边角料——真正的大新闻，从来不是印出来的，是谈出来的。）〔头版内参 · 敬请期待〕"
+      },
+      {
+        "prefix": "还是想打听一下当今民众对法院的",
+        "keyword": "支持度",
+        "suffix": "？",
+        "action": "flavor",
+        "reply": "「支持度这东西，水能载舟，亦能覆舟。」他意味深长地笑了笑，没再多说。〔舆情盘面 · 敬请期待〕"
+      },
+      {
+        "prefix": "又或者只是坐下来和我",
+        "keyword": "唠唠家常",
+        "suffix": "？",
+        "action": "flavor",
+        "reply": "（你和老斯通扯了几句天气、威士忌，还有几个早死的同行。他替你把杯子续满。）"
+      },
+      {
+        "prefix": "还是说……你为了某些",
+        "keyword": "特殊的事情",
+        "suffix": "而来？",
+        "special": true,
+        "action": "commission"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "玛丽亚",
+    "role": "调查记者",
+    "photo": "📸",
+    "portrait": "journalist",
+    "dialogue": "（警惕地护住相机）我正在跟进副局长受贿案，你最好别挡我的路。",
+    "options": [
+      {
+        "prefix": "你可以试着和她",
+        "keyword": "套取情报",
+        "suffix": "。",
+        "action": "flavor",
+        "reply": "（她像防贼一样盯着你，半个字都没漏。看来得换个法子。）〔情报交易 · 敬请期待〕"
+      },
+      {
+        "prefix": "或者动用法官职权，强行",
+        "keyword": "没收胶卷",
+        "suffix": "？",
+        "special": true,
+        "action": "flavor",
+        "reply": "（封口是步险棋——把关系闹到这份上，眼下未必划算。）〔职权施压 · 敬请期待〕"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "地下掮客",
+    "role": "水军头子",
+    "photo": "🦇",
+    "portrait": "troll",
+    "accentRed": true,
+    "dialogue": "只要钱给够，你想让谁死，舆论就能让谁死。",
+    "options": [
+      {
+        "prefix": "你想花钱",
+        "keyword": "引导舆论",
+        "suffix": "，让风向往你要的方向吹？",
+        "action": "opinion"
+      },
+      {
+        "prefix": "还是雇我们，在休庭期间直接",
+        "keyword": "散播黑公关流言",
+        "suffix": "？",
+        "special": true,
+        "action": "flavor",
+        "reply": "（「黑稿一旦泼出去就收不回来了。」他搓着手指。这买卖你眼下还接不起。）〔黑公关 · 敬请期待〕"
+      }
+    ]
+  }
+]

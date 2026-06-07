@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MisJudge - 附属监狱 (队列完全展示版)</title>
+    <style>
+        /* =========================================================
+           1. 全局变量与核心画风
+           ========================================================= */
+        :root {
+            --bg-paper: #f4f1ea;   
+            --ink-black: #1a1a1a; 
+            --accent-gold: #c5a880; 
+            --accent-gold-light: #f2e9dc;
+            --accent-gold-dark: #8b7153;
+            --accent-red: #c1292e;
+
+            --border-heavy: 3px solid var(--ink-black); 
+            --border-normal: 1px solid var(--ink-black);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Courier New", Courier, monospace; user-select: none; }
+
+        body {
+            background-color: #050505; 
+            color: var(--ink-black);
+            height: 100vh; width: 100vw; overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: var(--ink-black); }
+
+        /* =========================================================
+           2. 顶部 HUD
+           ========================================================= */
+        #hud-layer {
+            height: 60px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; border-bottom: var(--border-heavy); background: #fff; z-index: 100; flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .back-btn { background: #fff; border: 2px solid var(--ink-black); border-bottom: 5px solid var(--ink-black); border-radius: 4px; padding: 5px 15px; font-weight: 900; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.1s; transform: translateY(0); }
+        .back-btn:active { border-bottom: 2px solid var(--ink-black); transform: translateY(3px); background: #e0e0e0;}
+        .court-title { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 10px; margin-left: 20px;}
+        .hud-stats { display: flex; gap: 15px; font-size: 14px; font-weight: bold; color: #555; background: #e2dcd0; padding: 8px 15px; border: 2px solid var(--ink-black); box-shadow: inset 3px 3px 5px rgba(0,0,0,0.1); border-radius: 4px; }
+        .hud-stats span { border-right: 2px dashed #bbb; padding-right: 15px; }
+        .hud-stats span:last-child { border-right: none; padding-right: 0;}
+        .hud-stats strong { color: var(--ink-black); font-size: 16px; text-shadow: 1px 1px 0px #fff;}
+
+        /* =========================================================
+           3. 真实场景：光影双页笔记本
+           ========================================================= */
+        #scene-wrapper {
+            flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px;
+            position: relative;
+        }
+
+        #scene-wrapper::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(244, 241, 234, 0.15) 0%, transparent 70%);
+            pointer-events: none; z-index: 1;
+        }
+
+        #book-container {
+            width: 100%; max-width: 1300px; height: 100%; max-height: 800px;
+            background-color: var(--ink-black); 
+            border-radius: 10px; position: relative; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.8), inset 0 0 0 2px rgba(255,255,255,0.1); 
+            display: flex; padding: 15px; gap: 0px; 
+            z-index: 2;
+        }
+
+        .book-page {
+            flex: 1; background: var(--bg-paper); position: relative;
+            background-image: 
+                linear-gradient(rgba(17,17,17,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17,17,17,0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            /* 🚨 将上下 padding 稍微减小，为了给底部留空间 */
+            padding: 30px 40px; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        .book-page > * { position: relative; z-index: 10; }
+
+        #page-left {
+            border-radius: 5px 0 0 5px; border-right: 1px solid #dcdcdc; 
+            box-shadow: inset -25px 0 25px rgba(0,0,0,0.06); 
+            align-items: center; justify-content: center; gap: 40px;
+        }
+        #page-left::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            pointer-events: none; z-index: 1;
+            background: linear-gradient(to right, rgba(0,0,0,0.02) 0%, rgba(255,255,255,0.7) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.15) 90%, rgba(0,0,0,0.6) 100%);
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.5); border-right: 1px solid rgba(0,0,0,0.8); 
+        }
+
+        #page-right {
+            flex: 2.2; border-radius: 0 5px 5px 0; 
+        }
+        #page-right::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0;
+            pointer-events: none; z-index: 1;
+            background: linear-gradient(to left, rgba(0,0,0,0.02) 0%, rgba(255,255,255,0.7) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.15) 90%, rgba(0,0,0,0.6) 100%);
+            box-shadow: inset 2px 0 3px rgba(255,255,255,0.8);
+        }
+
+        /* ==================== 内部元素样式 ==================== */
+
+        /* --- 左页：法官区 --- */
+        .player-text-box {
+            width: 80%; max-width: 300px; background: #fff; border: 3px solid var(--accent-gold-dark);
+            padding: 20px; font-family: monospace; font-size: 14px; line-height: 1.6; font-weight: bold;
+            color: var(--ink-black); box-shadow: 6px 6px 0 rgba(197,168,128,0.3);
+            text-align: justify; position: relative; margin-bottom: 10px; height: fit-content;
+        }
+        .player-text-box::after {
+            content: ""; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%);
+            border-top: 15px solid var(--accent-gold-dark); border-left: 10px solid transparent; border-right: 10px solid transparent;
+        }
+        .player-card {
+            width: 200px; height: 280px; background: #fff; border: var(--border-heavy);
+            box-shadow: -8px 8px 0 rgba(0,0,0,0.1); display: flex; flex-direction: column;
+            padding: 10px; position: relative;
+        }
+        .p-photo { flex: 1; border: var(--border-normal); background: #eee; display: flex; justify-content: center; align-items: center; font-size: 40px; margin-bottom: 15px; }
+        .p-name { font-size: 18px; font-weight: 900; text-align: center;}
+        .p-role { font-size: 11px; font-weight: bold; background: var(--ink-black); color: var(--accent-gold); display: inline-block; padding: 2px 8px; margin-top: 5px; margin-bottom: 5px; align-self: center;}
+
+        /* --- 右页：监狱状态简报 --- */
+        .prison-manifest {
+            display: flex; gap: 10px; padding: 15px; background: #fff; border: 2px dashed #999;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.05); margin-bottom: 20px; /* 🚨 减小了底部 margin */
+            position: relative; transform: rotate(-0.5deg);
+        }
+        .prison-manifest::before {
+            content: ""; position: absolute; top: -10px; left: 20px; width: 10px; height: 30px;
+            border: 2px solid #999; border-radius: 5px; background: transparent; transform: rotate(15deg);
+        }
+        .manifest-col { flex: 1; border-right: 1px dotted #ccc; padding: 0 10px; display: flex; flex-direction: column; justify-content: center;}
+        .manifest-col:last-child { border-right: none; }
+        .m-label { font-size: 10px; font-weight: bold; color: #666; margin-bottom: 5px;}
+        .m-val { font-size: 16px; font-weight: 900; font-family: monospace;} /* 🚨 稍微缩小字体 */
+        .m-val.danger { color: var(--accent-red); }
+
+        #interaction-core {
+            display: flex; gap: 40px; align-items: center; margin-bottom: 20px; /* 🚨 减小底部 margin */
+            flex: 1; justify-content: center;
+        }
+
+        .npc-stack {
+            display: flex; flex-direction: column; gap: 15px; align-items: center; width: 280px; /* 🚨 稍微变窄 */
+        }
+
+        .npc-card {
+            width: 200px; height: 260px; /* 🚨 缩小 NPC 卡牌高度 */
+            background: #fff; border: var(--border-heavy);
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.1); display: flex; flex-direction: column;
+            padding: 10px; position: relative;
+        }
+        .npc-card::before { content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 60px; height: 20px; background: rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.2); z-index: 20; }
+        .npc-photo { flex: 1; border: var(--border-normal); background: #ddd; display: flex; justify-content: center; align-items: center; font-size: 50px; margin-bottom: 10px;}
+        .npc-name { font-size: 18px; font-weight: 900; text-align: center;}
+        .npc-role { font-size: 11px; font-weight: bold; color: var(--accent-gold-dark); margin-top: 4px; text-align: center; border-bottom: 1px dashed var(--accent-gold-dark); padding-bottom: 2px;}
+
+        .npc-text-box {
+            width: 100%; background: #fff; border: 3px solid var(--accent-gold-dark);
+            padding: 15px 20px; /* 🚨 减小内边距 */
+            font-family: monospace; font-size: 13px; font-style: italic; font-weight: bold;
+            color: var(--ink-black); box-shadow: 6px 6px 0 rgba(197,168,128,0.3);
+            text-align: center; transition: 0.3s; position: relative; line-height: 1.4;
+            height: fit-content;
+        }
+        .npc-text-box::before {
+            content: ""; position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            border-bottom: 15px solid var(--accent-gold-dark); border-left: 10px solid transparent; border-right: 10px solid transparent;
+        }
+
+        .interactive-text-box {
+            flex: 1; max-width: 350px; background: #fff; 
+            border: 3px solid var(--accent-gold-dark); 
+            padding: 20px; /* 🚨 减小内边距 */
+            font-family: monospace; font-size: 13px; font-weight: bold; font-style: italic;
+            line-height: 1.6; color: var(--ink-black); 
+            box-shadow: 6px 6px 0 rgba(197,168,128,0.3); 
+            display: flex; flex-direction: column; justify-content: center;
+            transition: 0.3s; position: relative;
+            height: fit-content;
+        }
+        .interactive-text-box::after {
+            content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 10px; background: rgba(0,0,0,0.1); border-radius: 5px;
+        }
+
+        .keyword-btn {
+            font-weight: 900; color: var(--ink-black); border: 2px solid var(--ink-black); font-style: normal;
+            padding: 2px 6px; border-radius: 4px; cursor: pointer; background: transparent;
+            display: inline-block; line-height: 1.2; box-shadow: 2px 2px 0 #ccc; transition: 0.15s; margin: 0 4px;
+        }
+        .keyword-btn:hover { background: var(--ink-black); color: #fff; box-shadow: 2px 2px 0 var(--accent-gold); transform: translateY(-2px);}
+        .keyword-btn:active { transform: translateY(1px); box-shadow: none; }
+        .keyword-btn.special { color: var(--accent-red); border-color: var(--accent-red); box-shadow: 2px 2px 0 rgba(197,168,128,0.5); }
+        .keyword-btn.special:hover { background: var(--accent-red); color: #fff; box-shadow: 2px 2px 0 var(--ink-black); }
+
+
+        /* --- 3C. 右页下半部：队列卡牌 --- */
+        /* 🚨 优化：整体上提，减小空隙，不再需要滚动条 */
+        #roster-zone {
+            display: flex; gap: 20px; padding-top: 15px; border-top: 2px dashed #ccc;
+            justify-content: center; margin-bottom: auto; /* 防止被挤到底部外面 */
+        }
+
+        .npc-card-small {
+            width: 120px; height: 150px; /* 🚨 稍微缩小卡牌尺寸 */
+            background: #fff; border: 2px dashed #999;
+            display: flex; flex-direction: column; padding: 6px; position: relative;
+            cursor: pointer; transition: all 0.2s cubic-bezier(0.25, 1, 0.3, 1);
+            filter: grayscale(80%) opacity(0.7); flex-shrink: 0; box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+        }
+        .npc-card-small::before { content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%) rotate(2deg); width: 40px; height: 12px; background: rgba(0,0,0,0.15); border: 1px solid rgba(0,0,0,0.2); z-index: 10; }
+        .npc-card-small:hover { filter: grayscale(10%) opacity(1); transform: translateY(-5px); box-shadow: 6px 6px 0 rgba(0,0,0,0.15); }
+        
+        .npc-card-small.active {
+            border: 3px solid var(--accent-gold-dark); filter: grayscale(0%) opacity(1);
+            transform: translateY(-5px); box-shadow: 6px 6px 0 var(--accent-gold-dark); cursor: default;
+        }
+        .npc-card-small.active::before { border-color: var(--accent-gold-dark); }
+
+        .n-s-photo { flex: 1; border: 1px solid #ccc; background: #eee; display: flex; justify-content: center; align-items: center; font-size: 24px; margin-bottom: 6px; }
+        .n-s-name { font-size: 12px; font-weight: 900; text-align: center;}
+        .n-s-role { font-size: 9px; font-weight: bold; color: #666; text-align: center; margin-top: 2px;}
+
+    </style>
+</head>
+<body>
+
+    <header id="hud-layer">
+        <div style="display: flex; align-items: center; gap: 30px;">
+            <button class="back-btn"><span>⬅</span> 返回大厅</button>
+            <div class="court-title">⛓️ 附属监狱 <span>|</span> <span style="font-size: 16px; color:#666;">设施与囚犯管理</span></div>
+        </div>
+        <div class="hud-stats">
+            <span>本月维护费: <strong>-¥500</strong></span>
+            <span>法院威望: <strong>40</strong></span>
+        </div>
+    </header>
+
+    <div id="scene-wrapper">
+        <div id="book-container">
+
+            <!-- ================= 左页：法官区 ================= -->
+            <div class="book-page" id="page-left">
+                <div class="player-text-box">
+                    "这些囚犯不仅仅是罪犯。他们是维持法院运转的廉价劳动力，也是我延续生命的实验筹码。"
+                </div>
+                <div class="player-card">
+                    <div class="p-photo">⚖️</div>
+                    <div class="p-name" style="text-align: center;">法官阁下</div>
+                    <div class="p-role">最高法院</div>
+                </div>
+            </div>
+
+            <!-- ================= 右页：交互区 ================= -->
+            <div class="book-page" id="page-right">
+                
+                <!-- 监狱状态简报 -->
+                <div class="prison-manifest">
+                    <div class="manifest-col">
+                        <div class="m-label">在押犯人</div>
+                        <div class="m-val">124 人</div>
+                    </div>
+                    <div class="manifest-col">
+                        <div class="m-label">防暴等级</div>
+                        <div class="m-val">0 / 15</div>
+                    </div>
+                    <div class="manifest-col">
+                        <div class="m-label">暴动系数</div>
+                        <div class="m-val danger">45</div>
+                    </div>
+                    <div class="manifest-col">
+                        <div class="m-label">暴动概率</div>
+                        <div class="m-val danger">约 30%</div>
+                    </div>
+                    <div class="manifest-col">
+                        <div class="m-label">献祭进度</div>
+                        <div class="m-val">0%</div>
+                    </div>
+                </div>
+
+                <div id="interaction-core">
+                    
+                    <!-- NPC 堆叠区 -->
+                    <div class="npc-stack">
+                        <div class="npc-card">
+                            <div class="npc-photo" id="active-photo">👮</div>
+                            <div class="npc-info">
+                                <div class="npc-name" id="active-name">沃尔克</div>
+                                <div class="npc-role" id="active-role">监狱典狱长</div>
+                            </div>
+                        </div>
+
+                        <div class="npc-text-box" id="dialogue-box">
+                            "法官大人，监狱目前的运作完全在掌控之中。您想了解哪个区域的详细情况？"
+                        </div>
+                    </div>
+
+                    <!-- 互动超链接文本框 -->
+                    <div class="interactive-text-box" id="options-box">
+                        <p>法官大人，这份文件里面是 <span class="keyword-btn" onclick="alert('暴动概率目前为 30%')">常规的安保与防暴</span> 进度。</p>
+                        <p>以及本月的 <span class="keyword-btn" onclick="alert('车间正在满负荷运转，预计本月分红 ¥1200。')">劳力流水线创收</span> 情况。</p>
+                        <p style="margin-top: 15px;">到这边来法官大人，今天需要讨论下 <span class="keyword-btn special" onclick="triggerSecretEvent()">提取活体样本</span> 的事情吗，您是否处理好了调查组那边的事情？我们已经随时准备继续了……</p>
+                    </div>
+
+                </div>
+
+                <!-- 🚨 底部区域列表：完全展示 -->
+                <div id="roster-zone">
+                    
+                    <div class="npc-card-small active" onclick="focusCard(0)" id="small-card-0">
+                        <div class="n-s-photo">👮</div>
+                        <div class="n-s-name">沃尔克</div>
+                        <div class="n-s-role">典狱长 (常务)</div>
+                    </div>
+
+                    <div class="npc-card-small" onclick="focusCard(1)" id="small-card-1">
+                        <div class="n-s-photo">🔒</div>
+                        <div class="n-s-name">禁闭牢房</div>
+                        <div class="n-s-role">防暴管理区</div>
+                    </div>
+
+                    <div class="npc-card-small" onclick="focusCard(2)" id="small-card-2">
+                        <div class="n-s-photo">🏭</div>
+                        <div class="n-s-name">劳工车间</div>
+                        <div class="n-s-role">黑色创收区</div>
+                    </div>
+
+                    <div class="npc-card-small" onclick="focusCard(3)" id="small-card-3">
+                        <div class="n-s-photo">🗣️</div>
+                        <div class="n-s-name">会客探视室</div>
+                        <div class="n-s-role">交涉与赎买</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JS 逻辑 -->
+    <script>
+        const npcData = [
+            {
+                name: "沃尔克",
+                role: "监狱典狱长",
+                photo: "👮",
+                dialogue: `"法官大人，监狱目前的运作完全在掌控之中。您想了解哪个区域的详细情况？"`,
+                interactiveText: `
+                    <p>法官大人，这份文件里面是 <span class="keyword-btn" onclick="alert('暴动概率目前为 30%')">常规的安保与防暴</span> 进度。</p>
+                    <p>以及本月的 <span class="keyword-btn" onclick="alert('车间正在满负荷运转，预计本月分红 ¥1200。')">劳力流水线创收</span> 情况。</p>
+                    <p style="margin-top: 15px;">到这边来法官大人，今天需要讨论下 <span class="keyword-btn special" onclick="triggerSecretEvent()">提取活体样本</span> 的事情吗，您是否处理好了调查组那边的事情？我们已经随时准备继续了……</p>
+                `
+            },
+            {
+                name: "禁闭牢房",
+                role: "防暴管理区",
+                photo: "🔒",
+                dialogue: `"大人，牢房的拥挤程度已经达到警戒线。空气中弥漫着汗水和怒火的味道。"`,
+                interactiveText: `
+                    <p>典狱长递上了牢房的监控报告。</p>
+                    <p>你可以花费资金 <span class="keyword-btn" onclick="alert('花费 ¥250 升级防暴网！')">升级防暴网</span> (-¥250) 以压制暴动概率。</p>
+                    <p style="margin-top: 15px;">或者动用武力，直接 <span class="keyword-btn special" onclick="alert('暴力镇压：暴动率清零，但会导致部分犯人死亡。')">暴力镇压</span> 当前的骚乱苗头。</p>
+                `
+            },
+            {
+                name: "劳工车间",
+                role: "黑色创收区",
+                photo: "🏭",
+                dialogue: `"机器轰鸣。犯人们在这里进行高强度的无偿劳动，这是法院的一大灰色资金来源。"`,
+                interactiveText: `
+                    <p>目前的车间负荷已满。</p>
+                    <p>你可以下令让他们 <span class="keyword-btn" onclick="alert('犯人转化为劳力，获得资金，增加暴露值！')">继续无偿加班</span> 以获取高额的月度分红。</p>
+                    <p style="margin-top: 15px;">人权组织最近在附近徘徊，你也许应该 <span class="keyword-btn special" onclick="alert('减少收入，但清除了暴露危机。')">暂停两天流水线</span> 以避风头。</p>
+                `
+            },
+            {
+                name: "会客探视室",
+                role: "赎买与交涉区",
+                photo: "🗣️",
+                dialogue: `"隔着防弹玻璃，各方势力的高层或家属正在这里等待与您秘密会面。"`,
+                interactiveText: `
+                    <p>一位富商的律师提出了赎买请求。</p>
+                    <p>只要你同意签署 <span class="keyword-btn" onclick="alert('获得极大量资金，但不增加暴露值。')">保外就医证明</span>，就能拿到一笔无法追踪的巨款。</p>
+                    <p style="margin-top: 15px;">但代价是，如果他再次犯案，舆论的反噬将是 <span class="keyword-btn special" onclick="alert('一旦再犯，你的压力值直接飙升！')">毁灭性的</span>。</p>
+                `
+            }
+        ];
+
+        function focusCard(index) {
+            document.querySelectorAll('.npc-card-small').forEach(c => c.classList.remove('active'));
+            document.getElementById('small-card-' + index).classList.add('active');
+
+            const dialog = document.getElementById('dialogue-box');
+            const optionsBox = document.getElementById('options-box');
+            const bigPhoto = document.getElementById('active-photo');
+            const bigName = document.getElementById('active-name');
+            const bigRole = document.getElementById('active-role');
+            
+            dialog.style.opacity = 0; optionsBox.style.opacity = 0; bigPhoto.style.opacity = 0;
+            
+            setTimeout(() => {
+                dialog.style.borderColor = "var(--accent-gold-dark)";
+                dialog.style.boxShadow = "6px 6px 0 rgba(197,168,128,0.3)";
+                optionsBox.style.borderColor = "var(--accent-gold-dark)";
+                optionsBox.style.boxShadow = "6px 6px 0 rgba(197,168,128,0.3)";
+                
+                dialog.innerText = npcData[index].dialogue;
+                optionsBox.innerHTML = npcData[index].interactiveText;
+                bigPhoto.innerText = npcData[index].photo;
+                bigName.innerText = npcData[index].name;
+                bigRole.innerText = npcData[index].role;
+                
+                dialog.style.opacity = 1; optionsBox.style.opacity = 1; bigPhoto.style.opacity = 1;
+            }, 150);
+        }
+
+        function triggerSecretEvent() {
+            const dialog = document.getElementById('dialogue-box');
+            dialog.style.borderColor = "var(--accent-red)";
+            dialog.style.boxShadow = "6px 6px 0 rgba(193,41,46,0.3)";
+            dialog.innerText = `"典狱长擦了擦冷汗：您确定吗？把人送去地下诊所，如果被人权组织抓到把柄，我们全完了。"`;
+            
+            const optionsBox = document.getElementById('options-box');
+            optionsBox.style.borderColor = "var(--ink-black)";
+            optionsBox.style.boxShadow = "6px 6px 0 var(--ink-black)";
+            optionsBox.innerHTML = `
+                <p>献祭将极大地推进地下医疗科技的研发。</p>
+                <p><span class="keyword-btn" onclick="focusCard(0)">终止指令</span>，你觉得自己还能再撑一撑。</p>
+                <p style="margin-top: 15px;">直接 <span class="keyword-btn special" onclick="alert('已秘密移交！医疗进度大幅增加！暴露值飙升！')">签署秘密转移令</span> (增加大量暴露值)。</p>
+            `;
+        }
+
+        focusCard(0);
+    </script>
+</body>
+</html>

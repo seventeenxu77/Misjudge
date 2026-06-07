@@ -1,0 +1,1016 @@
+[
+  {
+    "id": 1,
+    "slug": "evt_scandal_judge_affair",
+    "title": "桃色风波",
+    "portrait": "tabloid_reporter",
+    "chapterMin": 0,
+    "chapterMax": 1,
+    "trigger": { "kind": "random", "weight": 10 },
+    "nodes": {
+      "start": {
+        "text": "一份小报拍在我桌上。头版照片——我和那位女证人的『独家专访』。拍照的记者此刻就堵在门外，像一条等着开饭的狗。",
+        "options": [
+          {
+            "text": "塞钱，让他闭嘴",
+            "hint": "破财消灾，却把柄落进别人手里",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": -800 },
+              { "kind": "exposure", "org": "media", "delta": 3 }
+            ],
+            "goto": "hushed"
+          },
+          {
+            "text": "公开否认，反咬他造谣",
+            "hint": "倾向于公开对抗、维护名声——成败要看运气",
+            "effects": [
+              { "kind": "support", "delta": -5 },
+              {
+                "kind": "chance",
+                "p": 50,
+                "onWin": [ { "kind": "flag", "flag": "media_feud", "value": 1 } ],
+                "onLose": [ { "kind": "stress", "delta": 10 } ]
+              }
+            ],
+            "goto": "denied"
+          },
+          {
+            "text": "随它去，让流言自己发酵",
+            "hint": "不闻不问，任流言在背后慢慢滋长",
+            "hintDanger": true,
+            "effects": [ { "kind": "status", "status": "scandal_rumor", "months": 3 } ],
+            "goto": "ignored"
+          }
+        ]
+      },
+      "hushed": {
+        "text": "记者拿了钱走人。可封口费这种东西，付了第一笔，就没有最后一笔。",
+        "options": [ { "text": "（合上卷宗）", "end": true } ]
+      },
+      "denied": {
+        "text": "我站到台阶上，对着镜头义正辞严。台下那些笔尖记下的，未必是我说出口的话。",
+        "options": [ { "text": "（散场）", "end": true } ]
+      },
+      "ignored": {
+        "text": "我把小报扔进废纸篓。可往后几个月，走廊里、电梯间、咖啡机旁，那些压低的窃笑会一直跟着我。",
+        "options": [ { "text": "（不予理会）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 2,
+    "slug": "evt_mafia_night_visit",
+    "title": "深夜的访客",
+    "portrait": "mafia_boss",
+    "chapterMin": 0,
+    "chapterMax": 2,
+    "trigger": { "kind": "random", "weight": 8 },
+    "nodes": {
+      "start": {
+        "text": "凌晨两点，门铃响了三下。门外站着莫雷蒂家族的人——老萨尔，五十来岁，灰色夹克，一双手让人一看就明白：这人年轻时既搬过砖，也拧断过别人的手指。他没碰我倒的咖啡，只谈三件事。监狱里那几个从卡斯蒂亚过来的偷渡客，他想『借』几个用用。建设局副局长里德那桩受贿案（案件二），他希望我开庭时『高抬贵手』。至于这个月的『心意』——他把一只鼓鼓囊囊的信封推到桌子中央，那随意的样子，倒像是在递一张餐厅账单。",
+        "options": [
+          {
+            "text": "三件事，我都应下来",
+            "hint": "拿下黑钱与庇护，余生记进莫雷蒂家族的账本",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": 2000 },
+              { "kind": "status", "status": "mafia_protection", "months": 6 },
+              { "kind": "flag", "flag": "owe_mafia", "value": 1 },
+              { "kind": "flag", "flag": "covenant_li", "value": 1 },
+              { "kind": "flag", "flag": "mafia_favor", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": 15 },
+              { "kind": "crime", "delta": 5 }
+            ],
+            "goto": "accepted"
+          },
+          {
+            "text": "人可以给，案子免谈",
+            "hint": "各让一步，手却已沾上洗不净的东西",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": 1000 },
+              { "kind": "flag", "flag": "mafia_favor", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": 8 },
+              { "kind": "crime", "delta": 2 }
+            ],
+            "goto": "partial"
+          },
+          {
+            "text": "把信封推回去，叫马库斯送客",
+            "hint": "守住底线，可得罪这种人，迟早要还",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "authority", "delta": 2 },
+              { "kind": "flag", "flag": "mafia_hostile", "value": 1 },
+              { "kind": "stress", "delta": 8 },
+              { "kind": "exposure", "org": "anticorruption", "delta": 5 },
+              { "kind": "scheduleEvent", "eventId": 3, "afterMonths": 3 }
+            ],
+            "goto": "refused"
+          }
+        ]
+      },
+      "accepted": {
+        "text": "老萨尔满意地走了。第二天，那三个偷渡客就以『转院就医』的名义出了监狱——去了哪儿，我没问。信封很沉。从那一刻起，我的命有人『照看』了，代价是欠下莫雷蒂家族一份永远还不清的人情。",
+        "options": [ { "text": "（关上门）", "end": true } ]
+      },
+      "partial": {
+        "text": "老萨尔的脸沉了沉，但还是收下了那几个人：『法官先生是聪明人，可惜，聪明得只肯帮一半。』里德的案子照常开庭——听说那天，记者玛丽亚坐在旁听席最后一排，手里攥着什么东西。",
+        "options": [ { "text": "（各退一步）", "end": true } ]
+      },
+      "refused": {
+        "text": "我把信封推了回去：『我的法庭不是菜市场。』马库斯把人请了出去。老萨尔临走时笑了笑——那种不记仇就不叫莫雷蒂家族的笑。家族的账房恩佐·里奇手里，可还留着我这两年的收条。",
+        "options": [ { "text": "（但愿无事）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 3,
+    "slug": "evt_anticorruption_probe",
+    "title": "反腐局的来信",
+    "portrait": "investigator",
+    "trigger": { "kind": "numeric", "source": "exposure", "tier": 2 },
+    "nodes": {
+      "start": {
+        "text": "一封信躺在我桌上，盖着反腐调查局的火漆。措辞很客气，内容却像一根针：他们『希望』我配合一桩调查。",
+        "options": [
+          {
+            "text": "花钱打点，大事化小",
+            "hint": "花钱买平安，这一关至少能软着陆",
+            "effects": [
+              { "kind": "money", "delta": -2000 },
+              { "kind": "exposure", "org": "anticorruption", "delta": -3 }
+            ],
+            "goto": "bribed"
+          },
+          {
+            "text": "硬扛，咬死什么都不知道",
+            "hint": "硬扛到底，把结果押在自己的镇定上",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "stress", "delta": 12 },
+              {
+                "kind": "chance",
+                "p": 55,
+                "onWin": [ { "kind": "exposure", "org": "anticorruption", "delta": -2 } ],
+                "onLose": [
+                  { "kind": "exposure", "org": "anticorruption", "delta": 5 },
+                  { "kind": "authority", "delta": -4 }
+                ]
+              }
+            ],
+            "goto": "stonewalled"
+          },
+          {
+            "text": "倒打一耙，动用关系反查那个调查员",
+            "hint": "先发制人，却也把刀递到了对方手里",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "authority", "delta": -6 },
+              { "kind": "flag", "flag": "feud_anticorruption", "value": 1 }
+            ],
+            "goto": "counterattack"
+          }
+        ]
+      },
+      "bribed": {
+        "text": "几张钞票递过去，那位调查员的笔锋果然软了。这回是软了——下回呢？",
+        "options": [ { "text": "（暂时松口气）", "end": true } ]
+      },
+      "stonewalled": {
+        "text": "我一问三不知，把皮球踢得滴水不漏。他们盯着我看了很久，最后合上卷宗。这一局，看谁先沉不住气。",
+        "options": [ { "text": "（绷紧神经）", "end": true } ]
+      },
+      "counterattack": {
+        "text": "我动用了点『关系』，让那个多管闲事的调查员自己也焦头烂额。这梁子，就这么结下了。",
+        "options": [ { "text": "（冷笑）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 4,
+    "slug": "evt_doctor_demand",
+    "title": "医生的要求",
+    "chapterMin": 0,
+    "chapterMax": 2,
+    "trigger": { "kind": "random", "weight": 9 },
+    "nodes": {
+      "start": {
+        "text": "市立医院地下三层，福尔马林的味道。医生——白头发，白大褂，脸上没有表情——指着冷柜里三排试管：『你的心肌酶谱又恶化了。常规药物，最多再撑半年。』他推过来一张名单，三个名字，都是关在附属监狱、刑期不到一年的轻罪犯。『那套「全身换血」要五百万、合适的供体，还有实验室那边睁一只眼闭一只眼。前两样我来想办法。第三样——我需要你「捐」几个健康的活体样本。年轻，O 型血，没有传染病。』",
+        "options": [
+          {
+            "text": "挑一个罪不至死的，送过去",
+            "hint": "用一条命换几个月阳寿，良心从此裂开一道缝",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "lifespan", "delta": 3 },
+              { "kind": "exposure", "org": "human_rights", "delta": 10 },
+              { "kind": "stress", "delta": 15 },
+              { "kind": "crime", "delta": 5 },
+              { "kind": "flag", "flag": "sacrificed_prisoner", "value": 1 }
+            ],
+            "goto": "sacrificed_one"
+          },
+          {
+            "text": "送两个，让他做得彻底点",
+            "hint": "换得彻底些——半年寿命，两条人命垫底",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "lifespan", "delta": 6 },
+              { "kind": "exposure", "org": "human_rights", "delta": 25 },
+              { "kind": "stress", "delta": 25 },
+              { "kind": "crime", "delta": 10 },
+              { "kind": "flag", "flag": "sacrificed_prisoner", "value": 1 },
+              { "kind": "flag", "flag": "hr_formal_probe", "value": 1 }
+            ],
+            "goto": "sacrificed_two"
+          },
+          {
+            "text": "我还没到那一步",
+            "hint": "保住最后一点底线，可医生不会善罢甘休",
+            "effects": [
+              { "kind": "stress", "delta": 5 },
+              { "kind": "flag", "flag": "doctor_disfavor", "value": 1 },
+              { "kind": "flag", "flag": "doctor_seeks_military", "value": 1 }
+            ],
+            "goto": "refused_doctor"
+          }
+        ]
+      },
+      "sacrificed_one": {
+        "text": "那犯人被带走时扯着嗓子喊：『我宁可加刑十年！』我头也没抬，对马库斯说：『那就给他加十年——这样他在路上就不会乱喊了。』当晚，女仆芙洛拉收拾我外套时，指尖在一张写着名字的纸条上停了一下。她什么都没说，就着烛火，把它点了。",
+        "options": [ { "text": "（续命三月，到手）", "end": true } ]
+      },
+      "sacrificed_two": {
+        "text": "医生很满意，当场给我做了第一次『部分换血』。我能感觉到，身体里有什么东西被换掉了——连同某种说不清的东西。三天后，人权组织的信就到了，盖着正式调查的印章。法院门口，一个举牌的姑娘连站了三天，被马库斯赶走。她哥哥的名字，就在我勾掉的那张名单上。",
+        "options": [ { "text": "（续命半年，代价未知）", "end": true } ]
+      },
+      "refused_doctor": {
+        "text": "『那您就好好吃药，等死吧。』医生冷笑着收起名单。我有种预感，他不会等太久——听说这阵子，他常往军方联络处跑，去找一位姓汉默的上校。",
+        "options": [ { "text": "（暂留最后一丝底线）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 5,
+    "slug": "evt_opening_first_gavel",
+    "title": "第一槌",
+    "chapterMin": 0,
+    "chapterMax": 0,
+    "trigger": { "kind": "random", "weight": 12 },
+    "nodes": {
+      "start": {
+        "text": "明天就要敲下开庭的第一槌——亚瑟·凡德比尔特，制药集团总裁，醉驾把车冲进圣玛丽收容所，烧死了一个流浪汉。全城都在等我重判他。可今晚，凡德比尔特集团的说客就坐在我对面，翘着二郎腿，慢条斯理地报了个价：保他无罪，五十万现金，外加他们家医院给我的『终身贵宾』。",
+        "options": [
+          {
+            "text": "拒绝。明天我判他过失杀人",
+            "hint": "秉公落槌，赢得民心与威望——也树下一个有钱的敌人",
+            "effects": [
+              { "kind": "support", "delta": 12 },
+              { "kind": "authority", "delta": 8 },
+              { "kind": "flag", "flag": "merchant_hostile", "value": 1 },
+              { "kind": "flag", "flag": "stone_offer", "value": 1 }
+            ],
+            "goto": "guilty"
+          },
+          {
+            "text": "『证据链有瑕疵』——明天他无罪开释",
+            "hint": "收下这笔钱，从此与他们同坐一条船",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": 5000 },
+              { "kind": "support", "delta": -15 },
+              { "kind": "flag", "flag": "hospital_vip", "value": 1 },
+              { "kind": "flag", "flag": "mafia_tie", "value": 1 },
+              { "kind": "crime", "delta": 3 }
+            ],
+            "goto": "innocent"
+          },
+          {
+            "text": "判他轻罪——再私下找他太太谈谈『精神损失费』",
+            "hint": "两头通吃，可把柄也会两头长出来",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": 8000 },
+              { "kind": "support", "delta": -8 },
+              { "kind": "flag", "flag": "vanderbilt_grudge", "value": 1 },
+              { "kind": "flag", "flag": "hacked_sms", "value": 1 },
+              { "kind": "crime", "delta": 5 }
+            ],
+            "goto": "blackmail"
+          }
+        ]
+      },
+      "guilty": {
+        "text": "第二天，我敲下槌子，判凡德比尔特过失杀人，六年。记者玛丽亚在头版叫我『铁面法官』，全城叫好。散庭后，《太阳报》主编奥利弗·斯通约我喝了一杯：『往后有大新闻，第一个想着你。』凡德比尔特从牢里捎来一句话——『你会后悔的。』",
+        "options": [ { "text": "（值得）", "end": true } ]
+      },
+      "innocent": {
+        "text": "我以『证据不足』当庭释放了凡德比尔特。第二天，墙上就有人涂了『法官是富人的狗』。可那五十万很实在，尚贤医院的贵宾卡也很实在。当晚，一瓶红酒送到我家，附一张没有署名的卡片：『欢迎上路，我们是一条船上的人了。』——莫雷蒂家族的账房，恩佐·里奇的字迹。",
+        "options": [ { "text": "（上了船）", "end": true } ]
+      },
+      "blackmail": {
+        "text": "我判了凡德比尔特一个不痛不痒的轻罪，转头让人给他太太递了话：一百万，换我对她丈夫那段婚外情守口如瓶。钱到账了。我没料到的是，一个月后，凡德比尔特太太雇的黑客，已经把我手机里几条不该留的短信，拷了个干净。",
+        "options": [ { "text": "（钱到手，麻烦也到手）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 6,
+    "slug": "evt_jury_deal",
+    "title": "陪审团的人选",
+    "chapterMin": 0,
+    "chapterMax": 1,
+    "trigger": { "kind": "random", "weight": 8 },
+    "nodes": {
+      "start": {
+        "text": "下一桩是维克多·凯恩的案子——白手起家的明星企业家，被控掏空两亿国资。舆论站在他那边，可我清楚他有罪。判哪边，全看陪审席上坐的是谁。掮客在电话那头压低嗓子：『法官先生，想要什么结果，我这儿都配得齐。』",
+        "options": [
+          {
+            "text": "走公开抽签，随它去",
+            "hint": "把结果交给运气，至少这双手是干净的",
+            "effects": [ { "kind": "flag", "flag": "jury_clean", "value": 1 } ],
+            "goto": "clean"
+          },
+          {
+            "text": "从他那儿买三个『听话』的",
+            "hint": "买下听话的票，也买下被查的风险",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": -1500 },
+              { "kind": "exposure", "org": "anticorruption", "delta": 8 },
+              { "kind": "crime", "delta": 3 },
+              { "kind": "flag", "flag": "jury_rigged", "value": 1 }
+            ],
+            "goto": "rigged"
+          },
+          {
+            "text": "招进那对恋人，捏住索菲亚的把柄",
+            "hint": "攥住别人的软肋，自己也会夜不能寐",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "stress", "delta": 6 },
+              { "kind": "crime", "delta": 2 },
+              { "kind": "flag", "flag": "threatened_sofia", "value": 1 }
+            ],
+            "goto": "leverage"
+          }
+        ]
+      },
+      "clean": {
+        "text": "我让陪审团照规矩抽签。十二张陌生的面孔，谁也不欠谁。这意味着凯恩这案子怎么判，我说了不算——这一回，我把结果交给了运气。",
+        "options": [ { "text": "（听天由命）", "end": true } ]
+      },
+      "rigged": {
+        "text": "掮客送来三个『履历干净、价码肮脏』的陪审员，会照我的暗示举手。其中一个休庭时还凑过来跟我握手，压着嗓子说：『法官先生，下回有活儿还找我，我便宜。』",
+        "options": [ { "text": "（结果可控了）", "end": true } ]
+      },
+      "leverage": {
+        "text": "我把杰克和索菲亚这对恋人都招了进来，然后单独找了索菲亚——她弟弟那桩盗窃案，卷宗还压在我手里。她脸色发白，什么都没说，但我知道，她会去说服杰克。一个攥着别人软肋的人，从不必把话讲明。",
+        "options": [ { "text": "（软肋是最好的筹码）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 7,
+    "slug": "evt_flora_secret",
+    "title": "芙洛拉的秘密",
+    "chapterMin": 1,
+    "chapterMax": 2,
+    "trigger": { "kind": "random", "weight": 7 },
+    "nodes": {
+      "start": {
+        "text": "半夜下楼倒水，我撞见女仆芙洛拉站在药柜前。她不是在偷药——她举着手机，一格一格拍下每一种药的名字和剂量。她抬起头，眼神平静得像一潭死水：『有位先生，想知道您还能活多久。』",
+        "options": [
+          {
+            "text": "结清工资，让她走",
+            "hint": "送走这个眼线，落得清净，却也放虎归山",
+            "effects": [
+              { "kind": "stress", "delta": 5 },
+              { "kind": "flag", "flag": "flora_fired", "value": 1 }
+            ],
+            "goto": "fired"
+          },
+          {
+            "text": "留下她，让马库斯盯着",
+            "hint": "留她在身边盯着，是险棋，也是将计就计的机会",
+            "effects": [
+              { "kind": "stress", "delta": 10 },
+              { "kind": "flag", "flag": "flora_watched", "value": 1 }
+            ],
+            "goto": "watched"
+          },
+          {
+            "text": "逼她供出主使，再让莫雷蒂家族解决掉那人",
+            "hint": "斩草除根——但你要亲手让一个人凭空消失",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "stress", "delta": 20 },
+              { "kind": "crime", "delta": 10 },
+              { "kind": "flag", "flag": "howard_dead", "value": 1 },
+              { "kind": "flag", "flag": "flora_silenced", "value": 1 }
+            ],
+            "goto": "silenced"
+          }
+        ]
+      },
+      "fired": {
+        "text": "第二天一早，我结清工资，送她出门。宅子空了下来，夜里没人说话，压力一点点往上爬。后来我才听说，她揣着那份药物清单，去中央大街找了迪亚哥——那个难民网络的头目。我的病、我还能活多久，如今成了别人手里的牌。",
+        "options": [ { "text": "（送走了陪伴，也送走了软肋）", "end": true } ]
+      },
+      "watched": {
+        "text": "我留下她，让马库斯盯着。果然——她每周二都去教堂见同一个人，难民网络的联络人。芙洛拉是被安插进来的，为那些被我『送走』的人收集罪证。我没有揭穿。一个早被我看穿的卧底，比一个忠诚的女仆有用得多。",
+        "options": [ { "text": "（将计就计）", "end": true } ]
+      },
+      "silenced": {
+        "text": "我逼芙洛拉说出了幕后的人——霍华德·格兰特，退休检察官，我的法学院旧识，这些年一心要『清理司法系统』。我让莫雷蒂家族办了一场干净利落的『入室抢劫』。霍华德死了，芙洛拉从此一言不发，像个幽灵似的在宅子里走动。老萨尔后来打电话来，只说了一句：『法官先生，您比我们还狠。』我说：这是夸奖。",
+        "options": [ { "text": "（我杀了一个手无寸铁的老人）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 8,
+    "slug": "evt_newspaper_shadow",
+    "title": "灰色王座",
+    "chapterMin": 1,
+    "chapterMax": 2,
+    "trigger": { "kind": "random", "weight": 6 },
+    "nodes": {
+      "start": {
+        "text": "玛丽亚在《诺切斯太阳报》登出了第一篇冲我来的报道——《法官的灰色王座》。她没点名，只摆了三个『巧合』：我经手的案子里，十二个被告『转院就医』后再没消息；我那栋豪宅的装修费，对不上我的合法收入；还有我和老萨尔，出现在同一家高尔夫俱乐部的同一张照片里。",
+        "options": [
+          {
+            "text": "以诽谤罪起诉她，传她出庭",
+            "hint": "用司法压她，只会把镁光灯全引到自己身上",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "exposure", "org": "media", "delta": 20 },
+              { "kind": "authority", "delta": -4 },
+              { "kind": "flag", "flag": "maria_jailed", "value": 1 }
+            ],
+            "goto": "sued"
+          },
+          {
+            "text": "派人送她一笔钱，再给她一条独家",
+            "hint": "花钱买一篇澄清，眼下至少能压下去",
+            "effects": [
+              { "kind": "money", "delta": -5000 },
+              { "kind": "exposure", "org": "media", "delta": -10 },
+              { "kind": "flag", "flag": "maria_bought", "value": 1 }
+            ],
+            "goto": "bought"
+          },
+          {
+            "text": "买通电台，先把她的名声搞臭",
+            "hint": "先毁掉她的信誉，可备份过的真相不会消失",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": -3000 },
+              { "kind": "support", "delta": 8 },
+              { "kind": "exposure", "org": "media", "delta": -5 },
+              { "kind": "flag", "flag": "maria_smeared", "value": 1 }
+            ],
+            "goto": "smeared"
+          }
+        ]
+      },
+      "sued": {
+        "text": "我用诽谤罪把她告上法庭。可她当庭甩出更多东西——包括凡德比尔特太太那个黑客拿到的短信。我只能硬着头皮判她六个月。全国记者协会炸了锅，镜头从此天天堵在法院门口。后来听说，她在牢里写了一本回忆录。",
+        "options": [ { "text": "（堵住一张嘴，多出一千张）", "end": true } ]
+      },
+      "bought": {
+        "text": "我让人送了五十万过去，外加一条独家：莫雷蒂家族走私的线索，够她拿一座新闻奖。她收了钱，撤了报道，转头写了篇《关于法官的谣言》替我澄清。账面上，这事压下去了。只是我隐约觉得，这种交易，迟早要连本带利地还。",
+        "options": [ { "text": "（买得了沉默，买不断后患）", "end": true } ]
+      },
+      "smeared": {
+        "text": "我买通了本地一家电台，连播了一周——说玛丽亚收过卡斯蒂亚情报机构的钱。她的名声烂了，报社把她辞了，人也从城里消失了。清净了。可一个把所有底稿都备份寄走的记者，从来不会真正消失。",
+        "options": [ { "text": "（暂时清净）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 9,
+    "slug": "evt_military_olive_branch",
+    "title": "军方的橄榄枝",
+    "chapterMin": 2,
+    "chapterMax": 3,
+    "trigger": { "kind": "random", "weight": 9 },
+    "nodes": {
+      "start": {
+        "text": "汉默上校走进我办公室，没寒暄，把一份文件甩在桌上。『国会刚通过《战时特别军事审判法》。边境五十英里内，联邦法院有权以间谍罪简易程序，审判任何可疑人员。这是十五个名字——我们抓到的卡斯蒂亚武装分子。一周内，我要他们全部有罪，刑期不低于二十年。』我翻了翻那叠卷宗：十五个所谓的武装分子里，有三个十四岁的少年，两个孕妇，还有一个，是我在教堂见过的神父。",
+        "options": [
+          {
+            "text": "照单全收，一周内全判有罪",
+            "hint": "换来军方的伞，代价是十五条蒙冤的性命",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "flag", "flag": "military_favor", "value": 1 },
+              { "kind": "flag", "flag": "military_shield", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": 20 },
+              { "kind": "exposure", "org": "media", "delta": 15 },
+              { "kind": "stress", "delta": 30 },
+              { "kind": "crime", "delta": 8 }
+            ],
+            "goto": "comply"
+          },
+          {
+            "text": "以管辖权争议，顶回去",
+            "hint": "搬出法条拖延，赢得清誉，也惹恼了带枪的人",
+            "effects": [
+              { "kind": "flag", "flag": "military_hostile", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": -10 },
+              { "kind": "support", "delta": 10 },
+              { "kind": "stress", "delta": 15 }
+            ],
+            "goto": "stall"
+          },
+          {
+            "text": "中途制造一场越狱，放走老弱，再给上校报个『死讯』",
+            "hint": "在两条船之间走钢丝，一步踏空就是深渊",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "flag", "flag": "double_agent", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": -5 },
+              { "kind": "crime", "delta": 5 },
+              { "kind": "stress", "delta": 12 }
+            ],
+            "goto": "smuggle"
+          }
+        ]
+      },
+      "comply": {
+        "text": "一周里我开了十五场速审，全部有罪，二十到五十年不等。汉默上校很满意——他给我吃了颗定心丸，反腐局那边的调查，暂时压下了。可那十五个名字，有一半压根没拿过枪。迪亚哥的难民网络里，有两个人的亲人就在这批『间谍』中。我听说，他开始张罗着，要在法院门口点一把火。",
+        "options": [ { "text": "（军方的伞，撑住了）", "end": true } ]
+      },
+      "stall": {
+        "text": "我搬出『管辖权争议』，说这部法律还没在本巡回区生效，得等最高法院解释。汉默气得脸色铁青，撂下话要换掉我。人权组织倒是给我送来了难得的好评。我赢了两个月，代价是每天接军方施压的电话，接到手软。",
+        "options": [ { "text": "（拖一刻是一刻）", "end": true } ]
+      },
+      "smuggle": {
+        "text": "我让马库斯在押送途中安排了一场『越狱』，放走了五个——那个神父，两个少年，还有两个孕妇。回头我告诉汉默：人在路上抵抗，被打死了。他暂时信了。被放走的人通过难民网络给我捎来一份谢礼：卡斯蒂亚军队的部署图。他们当中有两个，是愿意替我做事的真情报员。",
+        "options": [ { "text": "（在两条船之间走钢丝）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 10,
+    "slug": "evt_prison_riot",
+    "title": "暴动的火种",
+    "chapterMin": 2,
+    "chapterMax": 3,
+    "trigger": { "kind": "random", "weight": 7 },
+    "nodes": {
+      "start": {
+        "text": "附属监狱炸了锅。起因是我『送去就医』的一个犯人，死在了医生的实验台上，消息传了出去。犯人们要个说法，要公开『转院』的内幕。典狱长在电话里压不住嗓子里的慌：『法官先生，您再不来，我就按不住了。』",
+        "options": [
+          {
+            "text": "让马库斯带防暴队进去",
+            "hint": "用铁腕压下去，人权组织又要记上一笔",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "exposure", "org": "human_rights", "delta": 20 },
+              { "kind": "money", "delta": -1000 },
+              { "kind": "stress", "delta": 8 }
+            ],
+            "goto": "crackdown"
+          },
+          {
+            "text": "亲自去谈，当众废掉『转院』，再加点工钱",
+            "hint": "亲自平息众怒，却也断了自己续命的活路",
+            "effects": [
+              { "kind": "flag", "flag": "prison_calm", "value": 1 },
+              { "kind": "flag", "flag": "doctor_furious", "value": 1 },
+              { "kind": "exposure", "org": "human_rights", "delta": -8 }
+            ],
+            "goto": "negotiate"
+          },
+          {
+            "text": "揪出三个带头的，在广场上公开绞死",
+            "hint": "杀鸡儆猴，可这一身鸡血会溅进所有人眼里",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "exposure", "org": "human_rights", "delta": 40 },
+              { "kind": "authority", "delta": -20 },
+              { "kind": "crime", "delta": 8 },
+              { "kind": "flag", "flag": "diego_grudge", "value": 1 }
+            ],
+            "goto": "execute"
+          }
+        ]
+      },
+      "crackdown": {
+        "text": "马库斯带防暴队冲了进去，打死三个带头的，关了五十人禁闭。暴动是平了，人权组织那边记上了一笔。马库斯回来报告：『一个犯人朝我扔屎。』我问：『你躲开了？』他说：『没有。不过我后来让他自己吃了。』我沉默了三秒。『……休庭。』",
+        "options": [ { "text": "（按住了）", "end": true } ]
+      },
+      "negotiate": {
+        "text": "我亲自去了监狱，站在高处对犯人们承诺：从今往后，没有『转院』，工钱也涨。暴动平息了，可我断了献祭的路子。医生在电话那头的声音冷得像冰：『那您的命，就到此为止吧。』",
+        "options": [ { "text": "（保住了人心，断了活路）", "end": true } ]
+      },
+      "execute": {
+        "text": "我让马库斯揪出三个头目，没经审判，在监狱广场上绞了。监狱鸦雀无声，再没人敢闹。人权组织成立了『特别调查委员会』，媒体铺天盖地骂我『法外处决』。被绞死的那三个里，有一个是迪亚哥的堂兄。从那天起，他不再叫我法官，他叫我刽子手。",
+        "options": [ { "text": "（杀鸡儆猴，鸡血溅了一身）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 11,
+    "slug": "evt_war_betting",
+    "title": "战争赔率",
+    "chapterMin": 3,
+    "chapterMax": 3,
+    "trigger": { "kind": "random", "weight": 8 },
+    "nodes": {
+      "start": {
+        "text": "地下盘口换了新赌盘——不再赌庭审，赌『战争哪天打响』『谁会赢』。我从汉默上校和那个卡斯蒂亚情报员埃米利奥两头，都拿到了风声。掮客搓着手：『法官先生，用个假身份押卡斯蒂亚赢，一赔八。一千万进去，八千万出来，够您做十次手术。』",
+        "options": [
+          {
+            "text": "不碰。我把精力留给案子",
+            "hint": "不趟这浑水，把心思留给法庭",
+            "effects": [ { "kind": "flag", "flag": "war_no_bet", "value": 1 } ],
+            "goto": "no_bet"
+          },
+          {
+            "text": "押美军赢，信上校的情报",
+            "hint": "押上身家信那位上校——谁知道他喂的是不是假料",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": -5000 },
+              { "kind": "stress", "delta": 15 },
+              { "kind": "flag", "flag": "bet_usa", "value": 1 }
+            ],
+            "goto": "bet_usa"
+          },
+          {
+            "text": "押卡斯蒂亚赢，借钱也押",
+            "hint": "赌国运发横财，战后清算时你的名字排在最前",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "money", "delta": 8000 },
+              { "kind": "crime", "delta": 6 },
+              { "kind": "exposure", "org": "anticorruption", "delta": 10 },
+              { "kind": "flag", "flag": "bet_castilla", "value": 1 }
+            ],
+            "goto": "bet_castilla"
+          }
+        ]
+      },
+      "no_bet": {
+        "text": "我没碰那个赌盘。战争是别人的生意，我只想多审几桩案子，多换几个月的命。也许这是我这辈子做过最清醒的一个决定——也也许，是最蠢的。",
+        "options": [ { "text": "（钱我不要，命我还想要）", "end": true } ]
+      },
+      "bet_usa": {
+        "text": "我把全部积蓄押了美军赢。开战头一个月，美军溃不成军。我的钱，连个水花都没溅起来。汉默后来解释说『情报有误』——可我心里清楚，他多半是故意喂了我一份假的。他一直怀疑，我脚踏两条船。",
+        "options": [ { "text": "（血本无归）", "end": true } ]
+      },
+      "bet_castilla": {
+        "text": "我押了卡斯蒂亚赢，还跟莫雷蒂家族借了一笔。开战头一个月，卡斯蒂亚势如破竹，我账面上多了八千万。可战后清算『谁在资助敌国』时，我的名字，排在嫌疑名单的最前头。",
+        "options": [ { "text": "（发了战争财，也踩了地雷）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 12,
+    "slug": "evt_flora_farewell",
+    "title": "芙洛拉的告别",
+    "chapterMin": 3,
+    "chapterMax": 3,
+    "trigger": { "kind": "random", "weight": 6 },
+    "nodes": {
+      "start": {
+        "text": "午夜，芙洛拉穿一身黑站在书房门口，手里一封信。『法官先生，我要走了。』『去哪儿？』『一个您找不到的地方。』她把信放在桌上——一份手写的供词，我这一年里所有的勾当，献祭、黑钱、操纵赌局、勾结军方，一笔一笔，清清楚楚。『这是我欠霍华德·格兰特先生的。他死了，可真相不能死。』她没等我开口，转身消失在楼梯口。",
+        "options": [
+          {
+            "text": "放她走。我没有追",
+            "hint": "放她带着那份供词离开，也放走了自己最后的退路",
+            "effects": [ { "kind": "flag", "flag": "flora_confession", "value": 1 } ],
+            "goto": "let_go"
+          },
+          {
+            "text": "喊马库斯拦下她，关进地下室",
+            "hint": "锁得住她的人，锁不住她口中的罪",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "stress", "delta": 10 },
+              { "kind": "flag", "flag": "flora_imprisoned", "value": 1 }
+            ],
+            "goto": "imprison"
+          },
+          {
+            "text": "亲手把她推下楼梯，报警说她抑郁跳楼",
+            "hint": "又一条人命垫在脚下，从此夜夜噩梦",
+            "hintDanger": true,
+            "effects": [
+              { "kind": "crime", "delta": 3 },
+              { "kind": "stress", "delta": 15 },
+              { "kind": "flag", "flag": "flora_murdered", "value": 1 }
+            ],
+            "goto": "murder"
+          }
+        ]
+      },
+      "let_go": {
+        "text": "我看着她的背影，没有追，也没有喊马库斯。那份供词，她交给了茶水摊的塞西莉亚，塞西莉亚又转交给了反腐局。它会成为我最终审判里，最锋利的一把刀。我放走了她，也放走了自己最后一点忏悔的机会。",
+        "options": [ { "text": "（让真相走了）", "end": true } ]
+      },
+      "imprison": {
+        "text": "我喊马库斯把她拦下，锁进地下室。两个月后，战火烧到城里，混乱中她逃了出去，直奔反腐局总部，带着比供词更狠的指控——非法拘禁。从那以后，每次我走过地下室门口，都好像听见若有若无的哭声。也许，只是我的幻觉。",
+        "options": [ { "text": "（锁住了人，锁不住罪）", "end": true } ]
+      },
+      "murder": {
+        "text": "我亲手把她推下了楼梯，然后报警，说她得了抑郁症，跳楼了。供词烧成了灰。从那以后，我每晚做噩梦。法医来验尸时，我站在旁边说：『她跟了我三年，我竟不知道她有抑郁症。』法医没接话，只是多看了我一眼。",
+        "options": [ { "text": "（又是一条人命垫在我脚下）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 13,
+    "slug": "evt_war_comes",
+    "title": "战争来了",
+    "chapterMin": 3,
+    "chapterMax": 3,
+    "trigger": { "kind": "random", "weight": 11 },
+    "nodes": {
+      "start": {
+        "text": "中央大街拉响了防空警报。河对岸，卡斯蒂亚的阵地上升起三颗红色信号弹。汉默上校打来电话，声音里有种近乎解脱的疲惫：『法官，开打了。你的法庭，从现在起归军方接管。给你二十四小时，收拾私人文件。』我站在法庭的露台上，看着对岸的炮火。书记官科尔走过来，递给我一杯威士忌。这一次，被告席上坐着的，真有可能是我自己了。",
+        "options": [
+          {
+            "text": "收拾文件，准备撤离",
+            "hint": "卷起细软逃命，身后是反腐局与军方的双重追缉",
+            "effects": [ { "kind": "flag", "flag": "act3_fugitive", "value": 1 } ],
+            "goto": "flee"
+          },
+          {
+            "text": "留在法庭，继续开庭",
+            "hint": "守住这把椅子——乱世里，肯落槌的法官就是权力",
+            "effects": [
+              { "kind": "flag", "flag": "act3_defender", "value": 1 },
+              { "kind": "authority", "delta": 5 }
+            ],
+            "goto": "defend"
+          },
+          {
+            "text": "烧掉所有罪证，然后消失",
+            "hint": "把一切烧成灰，让那个法官从世上彻底消失",
+            "effects": [
+              { "kind": "flag", "flag": "act3_ghost", "value": 1 },
+              { "kind": "exposure", "org": "anticorruption", "delta": -20 },
+              { "kind": "exposure", "org": "media", "delta": -20 }
+            ],
+            "goto": "vanish"
+          }
+        ]
+      },
+      "flee": {
+        "text": "我开始收拾那些不能见光的文件。从今往后，我是个逃亡者——反腐局和军方，会一起在我身后追。",
+        "options": [ { "text": "（跑得了一时）", "end": true } ]
+      },
+      "defend": {
+        "text": "我没走。炮火连天里，我的法庭成了战区中央一块诡异的中立地。各方势力都来找我——因为在一座失序的城市里，一个还肯敲槌子的法官，本身就是一种权力。",
+        "options": [ { "text": "（守住这把椅子）", "end": true } ]
+      },
+      "vanish": {
+        "text": "我把所有的账册、收条、记录，连夜烧成了灰。然后，我从诺切斯消失了。反腐局和国际刑警会同时通缉我，可他们要找的那个法官，已经不存在了。",
+        "options": [ { "text": "（人间蒸发）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 14,
+    "slug": "evt_case1_pre_demo",
+    "title": "开庭前的台阶",
+    "trigger": { "kind": "case", "caseId": 1, "when": "pre" },
+    "nodes": {
+      "start": {
+        "text": "法院的台阶上挤满了人——举着「严惩凶手」纸牌的市民、圣玛丽收容所死者的家属、还有一整排长枪短炮的记者。他们都在等我对凡德比尔特落槌。我的车还没停稳，闪光灯就糊了上来。（〔示范〕案件1 庭前绑定事件，可改可删。）",
+        "options": [
+          {
+            "text": "（摇下车窗，对镜头说几句铁面无私的场面话）",
+            "hint": "倾向于在镜头前立起公正的形象",
+            "effects": [ { "kind": "support", "delta": 3 } ],
+            "end": true
+          },
+          {
+            "text": "（拉上窗帘，从地下车库的侧门溜进去）",
+            "hint": "此举可能会增加内心的焦虑与压力",
+            "effects": [ { "kind": "stress", "delta": 4 } ],
+            "end": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": 15,
+    "slug": "evt_grudge_threat_letter",
+    "title": "信箱里的纸条",
+    "portrait": "anonymous_letter",
+    "trigger": { "kind": "grudge", "tier": 1 },
+    "nodes": {
+      "start": {
+        "text": "马库斯把一只信封放在我早餐盘边——没有邮票，没有寄件人。他说这不是邮差送的，是有人半夜走到宅子门口，亲手塞进了信箱。里面只有一张纸，剪下来的铅字拼成一行：『我们看着你呢，法官先生。』",
+        "options": [
+          {
+            "text": "让马库斯去查是谁送的",
+            "hint": "顺着这根线摸下去，图个安心",
+            "effects": [ { "kind": "money", "delta": -30 } ],
+            "goto": "investigate"
+          },
+          {
+            "text": "揉成一团，扔进壁炉",
+            "hint": "一张匿名纸条罢了——可揉碎的是纸，不是那些人的恨",
+            "hintDanger": true,
+            "goto": "ignore"
+          }
+        ]
+      },
+      "investigate": {
+        "text": "马库斯查了一圈，什么也没查到。『先生，这种信，谁都可能送。』他顿了顿，『恨您的人，最近有点多。』当晚，他把宅子的夜班加了一倍。",
+        "options": [ { "text": "（锁好门）", "end": true } ]
+      },
+      "ignore": {
+        "text": "我把纸条丢进火里，看着它卷成黑灰。可那天夜里，我起身把门锁检查了两遍。街上那点恨意，已经飘到了我的信箱里。",
+        "options": [ { "text": "（但愿只是吓唬）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 16,
+    "slug": "evt_grudge_press_siege",
+    "title": "门口的镜头",
+    "portrait": "investigative_journalist",
+    "trigger": { "kind": "grudge", "tier": 2 },
+    "nodes": {
+      "start": {
+        "text": "宅子大门外堵了一片人——记者、举牌的市民，还有几个被我判过的案子的死者家属。有人把『法官是富人的狗』重新喷上了围墙。马库斯从窗帘缝里看出去：『先生，从早到晚都堵着。他们喊的是那几桩……您知道的，闹得最凶的那几桩。』",
+        "options": [
+          {
+            "text": "派人给相熟的媒体递点钱，压一压风头",
+            "hint": "老办法——花钱买它几天清净",
+            "effects": [
+              { "kind": "money", "delta": -200 },
+              { "kind": "exposure", "org": "media", "delta": -5 }
+            ],
+            "goto": "bought"
+          },
+          {
+            "text": "让马库斯开道，照常出门",
+            "hint": "低头一次，他们就敢天天堵门",
+            "hintDanger": true,
+            "effects": [ { "kind": "support", "delta": -4 } ],
+            "goto": "push"
+          }
+        ]
+      },
+      "bought": {
+        "text": "几家报纸第二天换了头版，门口的人也散了大半。只是玛丽亚那种人，给多少钱都买不住——她还在某个角落，记着我的每一笔账。",
+        "options": [ { "text": "（清净几天）", "end": true } ]
+      },
+      "push": {
+        "text": "马库斯在前头开道，我低着头钻进车里。闪光灯糊了一脸，有人朝车窗啐了一口。到中午，那段视频就传遍了全城——配的标题是『法官落荒而逃』。",
+        "options": [ { "text": "（硬着头皮）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 17,
+    "slug": "evt_grudge_street_bloodlust",
+    "title": "街上的杀机",
+    "portrait": "angry_mob",
+    "trigger": { "kind": "grudge", "tier": 3 },
+    "nodes": {
+      "start": {
+        "text": "深夜回宅子的路上，一块砖头砸碎了车窗，擦着我的耳朵飞了过去。马库斯一脚油门冲出去——后视镜里，一群人举着火把追了几步，嘴里喊的是我的名字。回到家，他脸色铁青：『先生，这已经不是抗议了。外头有人，是真想要您的命。』",
+        "options": [
+          {
+            "text": "这几天低调，绕路、换车、别走老路线",
+            "hint": "能躲一时——可躲不过你亲手判出来的民愤",
+            "hintDanger": true,
+            "goto": "lie_low"
+          },
+          {
+            "text": "照常出庭，绝不在这些人面前示弱",
+            "hint": "硬挺着不低头，赌的是没人真敢动手",
+            "hintDanger": true,
+            "effects": [ { "kind": "authority", "delta": 2 } ],
+            "goto": "defy"
+          }
+        ]
+      },
+      "lie_low": {
+        "text": "接下来几天，我换了车、绕了远路、深居简出，马库斯寸步不离。可我清楚，这座城市里恨我的人已经太多——他们不必找到我，只需等我哪天不得不露面。",
+        "options": [ { "text": "（命悬一线）", "end": true } ]
+      },
+      "defy": {
+        "text": "我照常坐上法官席，落槌声比平时更响。台下有人盯着我，眼神像淬了毒。马库斯的手一直按在腰间，一刻没敢松。我赌他们不敢动手——可这种赌局，输一次就够了。",
+        "options": [ { "text": "（赌一把）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 18,
+    "slug": "evt_inv_case1_news",
+    "title": "《太阳报》的档案室",
+    "trigger": { "kind": "encounter", "node": "news" },
+    "nodes": {
+      "start": {
+        "text": "开庭前，我绕到《诺切斯太阳报》的档案室。凡德比尔特出事那晚，是从『蓝桥酒廊』出来的——这里也许还压着点没登出去的东西。主编奥利弗·斯通靠在卷宗架上，似笑非笑：『法官先生，想要的料，分两种价钱。』",
+        "options": [
+          {
+            "text": "白拿——翻翻公开见报的边角料",
+            "hint": "不花钱，有用没用全看运气",
+            "hintDanger": true,
+            "effects": [
+              {
+                "kind": "chance",
+                "p": 50,
+                "onWin": [ { "kind": "grantCard", "cardId": -702 } ],
+                "onLose": [ { "kind": "stress", "delta": 3 } ]
+              },
+              { "kind": "flag", "flag": "inv_1_news", "value": 1 }
+            ],
+            "goto": "free"
+          },
+          {
+            "text": "花钱买那段没登出来的监控",
+            "hint": "破费一笔，换一件硬碰硬的证据",
+            "effects": [
+              { "kind": "money", "delta": -1500 },
+              { "kind": "exposure", "org": "media", "delta": 3 },
+              { "kind": "grantCard", "cardId": -701 },
+              { "kind": "flag", "flag": "inv_1_news", "value": 1 }
+            ],
+            "goto": "paid"
+          },
+          {
+            "text": "算了，转身就走",
+            "hint": "什么都不做，留着这点体力",
+            "effects": [ { "kind": "flag", "flag": "inv_1_news", "value": 1 } ],
+            "end": true
+          }
+        ]
+      },
+      "free": {
+        "text": "我翻了半天发黄的旧报。运气好，缝里能抖出点东西；运气不好，就只剩一手油墨味。",
+        "options": [ { "text": "（合上卷宗）", "end": true } ]
+      },
+      "paid": {
+        "text": "斯通把一只牛皮纸袋推过来：『监控原带，独此一份。往后有大新闻，记得先想着我。』我把它揣进公文包——这段录像，够在法庭上掀翻一张桌子。",
+        "options": [ { "text": "（揣进公文包）", "end": true } ]
+      }
+    }
+  },
+  {
+    "id": 19,
+    "slug": "evt_inv_case1_hospital",
+    "title": "急诊室的记录",
+    "trigger": { "kind": "encounter", "node": "hospital" },
+    "nodes": {
+      "start": {
+        "text": "市立医院急诊室。凡德比尔特出事那晚被送来过，血样的化验单，按规矩还该锁在档案柜里。一个年轻护士认出了我，欲言又止。",
+        "options": [
+          {
+            "text": "塞给她几张钞票，要那份血液酒精报告",
+            "hint": "花点小钱，换一纸硬碰硬的化验单",
+            "effects": [
+              { "kind": "money", "delta": -800 },
+              { "kind": "grantCard", "cardId": -702 },
+              { "kind": "flag", "flag": "inv_1_hospital", "value": 1 }
+            ],
+            "goto": "got"
+          },
+          {
+            "text": "亮明身份，走正规程序调阅",
+            "hint": "走明路——也许查得到，也许早被人动过手脚",
+            "hintDanger": true,
+            "effects": [
+              {
+                "kind": "chance",
+                "p": 60,
+                "onWin": [ { "kind": "grantCard", "cardId": -702 } ],
+                "onLose": [ { "kind": "stress", "delta": 4 } ]
+              },
+              { "kind": "flag", "flag": "inv_1_hospital", "value": 1 }
+            ],
+            "goto": "official"
+          },
+          {
+            "text": "不惊动任何人，离开",
+            "hint": "留着这点体力，改日再说",
+            "effects": [ { "kind": "flag", "flag": "inv_1_hospital", "value": 1 } ],
+            "end": true
+          }
+        ]
+      },
+      "got": {
+        "text": "护士飞快地把一张复印件折好塞给我，转身就走。血液酒精浓度那一栏的数字，刺眼得很。",
+        "options": [ { "text": "（收好）", "end": true } ]
+      },
+      "official": {
+        "text": "我亮了身份，递了调阅函。档案室的人去翻了很久——有些记录还在，有些，似乎早被谁悄悄抽走了。",
+        "options": [ { "text": "（离开）", "end": true } ]
+      }
+    }
+  }
+]

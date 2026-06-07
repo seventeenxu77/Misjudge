@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MisJudge - Main Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e9e9e6; /* 纸张米灰底色 */
+            --grid-color: rgba(0, 0, 0, 0.04); 
+            
+            --text-face: #ffffff; /* 纯白字面 */
+            --text-border: #1a1a1a; /* 纯黑描边和立体厚度 */
+            
+            --menu-off: #737373; 
+            --menu-on: #1a1a1a;  
+            --menu-hover-bg: rgba(0, 0, 0, 0.05);
+            
+            --emblem-color: #8b2121; /* 徽章及强调红 */
+            --line-color: #1a1a1a; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: center center;
+            font-family: 'VT323', monospace;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* ================= 顶部权威法槌徽章 ================= */
+        .emblem-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stripes {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .stripe {
+            width: 60px;
+            height: 6px;
+            background-color: var(--line-color);
+        }
+
+        .emblem {
+            width: 80px;
+            height: 80px;
+            fill: var(--emblem-color);
+        }
+
+        /* ================= 震撼的高反差 3D 像素标题 ================= */
+        .title-section {
+            text-align: center;
+            margin-bottom: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 52px;
+            line-height: 1.2;
+            text-transform: uppercase;
+            
+            letter-spacing: 2px;
+            color: var(--text-face);
+            -webkit-text-stroke: 2px var(--text-border);
+            
+            text-shadow: 
+                0 2px 0 var(--text-border),
+                0 4px 0 var(--text-border),
+                0 6px 0 var(--text-border),
+                0 8px 0 var(--text-border),
+                0 10px 0 var(--text-border),
+                0 12px 0 var(--text-border),
+                0 14px 0 var(--text-border),
+                0 16px 0 var(--text-border),
+                /* 底部红色托底层次 */
+                0 20px 0 var(--emblem-color);
+                
+            transform: scaleY(1.1);
+        }
+        
+        .title-line2 {
+            margin-top: 20px;
+        }
+
+        /* ================= 居中纯英文菜单 ================= */
+        .menu-nav {
+            display: flex;
+            flex-direction: column;
+            width: 250px; /* 调整为适合纯英文的宽度 */
+            text-align: center;
+        }
+
+        .menu-item {
+            color: var(--menu-off);
+            font-size: 28px; /* 纯英文可以稍微放大一点字号 */
+            font-weight: bold;
+            letter-spacing: 4px; /* 增加字母间距更有排版感 */
+            padding: 14px 0;
+            text-decoration: none;
+            border-bottom: 2px dotted #b5b5b5;
+            transition: all 0.1s;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .menu-item:first-child {
+            border-top: 2px dotted #b5b5b5;
+        }
+
+        .menu-item:hover {
+            color: var(--menu-on);
+            background-color: var(--menu-hover-bg);
+            letter-spacing: 8px; /* 悬停时字母散开，拉扯感很帅 */
+        }
+
+        /* ================= 底部信息 ================= */
+        .credits {
+            margin-top: 60px;
+            color: #8c8c8c;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        /* ================= 角落功能按钮 ================= */
+        .corner-btn {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border: 2px dotted #8c8c8c;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        .corner-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #8c8c8c;
+            transition: fill 0.2s;
+        }
+
+        .corner-btn:hover {
+            border-color: var(--text-border);
+            background-color: var(--text-border);
+        }
+
+        .corner-btn:hover svg {
+            fill: var(--bg-color);
+        }
+
+        .btn-settings { bottom: 30px; left: 30px; }
+        .btn-close { top: 30px; right: 30px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 右上角关闭按钮 -->
+    <div class="corner-btn btn-close">
+        <svg viewBox="0 0 24 24">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+    </div>
+
+    <!-- 左下角快捷扳手图标 (保留作为复古装饰) -->
+    <div class="corner-btn btn-settings">
+        <svg viewBox="0 0 24 24">
+            <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        
+        <!-- 法槌徽章 -->
+        <div class="emblem-section">
+            <div class="stripes">
+                <div class="stripe"></div>
+                <div class="stripe"></div>
+                <div class="stripe"></div>
+            </div>
+            
+            <svg class="emblem" viewBox="0 0 100 80">
+                <!-- 法槌头部 -->
+                <rect x="25" y="10" width="50" height="24" />
+                <rect x="15" y="14" width="10" height="16" />
+                <rect x="75" y="14" width="10" height="16" />
+                
+                <!-- 法槌握把 -->
+                <rect x="42" y="34" width="16" height="36" />
+                <rect x="40" y="44" width="20" height="4" fill="#e9e9e6" />
+                <rect x="40" y="54" width="20" height="4" fill="#e9e9e6" />
+                
+                <!-- 法槌底座 -->
+                <polygon points="25,80 75,80 65,70 35,70" />
+            </svg>
+
+            <div class="stripes">
+                <div class="stripe"></div>
+                <div class="stripe"></div>
+                <div class="stripe"></div>
+            </div>
+        </div>
+
+        <!-- 巨型标题更新 -->
+        <div class="title-section">
+            <div class="game-title">MISJUDGE,</div>
+            <div class="game-title title-line2">NOT GUILTY</div>
+        </div>
+
+        <!-- 更新为三个核心按钮 -->
+        <nav class="menu-nav">
+            <a class="menu-item">BEGIN</a>
+            <a class="menu-item">TUTORIAL</a>
+            <a class="menu-item">SETTINGS</a>
+        </nav>
+
+        <!-- 制作人员名单 -->
+        <div class="credits">
+            outsider.VER 1.0.77_RC
+        </div>
+
+    </div>
+
+</body>
+</html>

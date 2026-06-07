@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MisJudge - 庭审 UI 原型 v2</title>
+    <style>
+        /* ================= 基础变量与重置 ================= */
+        :root {
+            --bg-color: #f4f1ea; 
+            --ink-black: #111111; 
+            --accent-red: #c1292e; 
+            --accent-green: #2e8540; 
+            --border-thick: 3px solid var(--ink-black);
+            --border-thin: 1px solid var(--ink-black);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: "Courier New", Courier, monospace; 
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--ink-black);
+            height: 100vh; width: 100vw;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        body::before {
+            content: ""; position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle, transparent 20%, var(--bg-color) 120%);
+            z-index: -1; pointer-events: none;
+        }
+
+        /* ================= 顶部 HUD ================= */
+        #hud {
+            height: 60px;
+            border-bottom: var(--border-thick);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; background: rgba(244, 241, 234, 0.9); z-index: 10;
+        }
+        .stat-group { display: flex; gap: 20px; }
+        .stat-box {
+            border: var(--border-thin); padding: 5px 15px; font-weight: bold;
+            display: flex; align-items: center; gap: 10px; background: #fff;
+        }
+        .stat-box.danger { color: var(--accent-red); border-color: var(--accent-red); }
+
+        /* ================= 主舞台区域 ================= */
+        #main-stage { flex: 1; position: relative; display: flex; }
+
+        /* 1. 左侧：原告区 */
+        #left-zone {
+            width: 200px; display: flex; flex-direction: column;
+            justify-content: center; padding-left: 20px; position: relative;
+        }
+        .portrait-box {
+            border: var(--border-thick); background: #fff;
+            width: 140px; height: 180px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 4px 4px 0px var(--ink-black); transition: transform 0.1s;
+        }
+        .portrait-box:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--ink-black); }
+        .portrait-box .avatar {
+            width: 80px; height: 80px; border: var(--border-thin); border-radius: 50%;
+            margin-bottom: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px;
+        }
+        #log-drawer {
+            position: absolute; bottom: 20px; left: 20px;
+            width: 160px; height: 40px; border: var(--border-thick); background: var(--ink-black); color: #fff;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold;
+        }
+
+        /* 2. 中央：被告 + 具象化物理天平 + 证据桌 */
+        #center-zone {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+        }
+        #defendant-area { margin-top: 20px; }
+
+        /* ⚖️ 具象化物理天平 (纯CSS几何绘制) */
+        #scale-container {
+            margin-top: 30px; margin-bottom: 10px;
+            width: 300px; height: 160px; position: relative;
+        }
+        /* 底座 */
+        .scale-base {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 8px; height: 120px; background: var(--ink-black);
+        }
+        .scale-base::after {
+            content: ""; position: absolute; bottom: 0; left: -26px;
+            border-bottom: 20px solid var(--ink-black); border-left: 30px solid transparent; border-right: 30px solid transparent;
+        }
+        /* 衡量横杆 (根据偏向旋转，这里假设偏向有罪，顺时针旋转8度) */
+        .scale-beam {
+            position: absolute; top: 30px; left: 50%; margin-left: -120px;
+            width: 240px; height: 6px; background: var(--ink-black);
+            transform-origin: center center;
+            transform: rotate(8deg); /* 动态修改这个值控制倾斜 */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* 中心指针 */
+        .scale-beam::before {
+            content: ""; position: absolute; top: -15px; left: 50%; margin-left: -2px;
+            width: 4px; height: 30px; background: var(--accent-red);
+        }
+        /* 托盘 (需要反向旋转以保持水平) */
+        .scale-pan-container {
+            position: absolute; top: 6px; width: 60px; height: 70px;
+            transform: rotate(-8deg); /* 抵消横杆的旋转 */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .pan-left { left: 0; margin-left: -30px; }
+        .pan-right { right: 0; margin-right: -30px; }
+        /* 吊绳 (V型) */
+        .scale-pan-container::before {
+            content: ""; position: absolute; top: 0; left: 50%; margin-left: -30px;
+            width: 60px; height: 50px;
+            border-left: 2px solid var(--ink-black); border-right: 2px solid var(--ink-black);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+        /* 盘子底 */
+        .scale-pan-bottom {
+            position: absolute; bottom: 15px; width: 100%; height: 6px; background: var(--ink-black);
+            display: flex; justify-content: center; align-items: flex-end; gap: 2px; padding: 0 4px;
+        }
+        /* 几何砝码 */
+        .weight-box { width: 14px; height: 14px; background: var(--ink-black); border-top: 2px solid #fff; }
+        .weight-box.red { background: var(--accent-red); }
+
+        .scale-labels { width: 340px; display: flex; justify-content: space-between; font-weight: bold; margin: 0 auto;}
+
+        /* 证据队列 */
+        #played-cards-queue {
+            display: flex; gap: 15px; min-height: 160px; padding: 20px;
+            border: 2px dashed var(--ink-black); width: 80%;
+            justify-content: center; align-items: center; position: relative;
+        }
+
+        /* 3. 右侧：陪审团区 (3列 x 6行 = 18人) */
+        #right-zone {
+            width: 380px; padding: 15px; border-left: var(--border-thick);
+            background: rgba(255, 255, 255, 0.5); display: flex; flex-direction: column;
+        }
+        .jury-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 变更为3列 */
+            gap: 8px; flex: 1; overflow-y: auto;
+        }
+        .juror-slot {
+            border: var(--border-thin); background: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 11px; padding: 5px; text-align: center; position: relative; height: 65px;
+        }
+        .juror-slot.active { border: 2px solid var(--accent-red); }
+        .juror-slot.empty { background: #e5e5e5; border: 1px dashed #aaa; color: #888; }
+        .juror-slot .leaning-badge {
+            position: absolute; top: -5px; right: -5px; background: var(--ink-black); color: #fff; padding: 2px 4px; font-size: 10px;
+        }
+        .leaning-badge.danger { background: var(--accent-red); }
+
+        /* ================= 底部：法官操作区 ================= */
+        #judge-zone {
+            height: 220px; border-top: var(--border-thick);
+            display: flex; background: #fff; position: relative;
+        }
+
+        /* 抽牌区 */
+        #draw-area {
+            width: 180px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; border-right: var(--border-thick); gap: 10px;
+        }
+        .deck-box {
+            width: 70px; height: 100px; border: var(--border-thick);
+            background: repeating-linear-gradient(45deg, transparent, transparent 5px, var(--ink-black) 5px, var(--ink-black) 6px);
+            cursor: pointer;
+        }
+        .pill-counter { color: var(--accent-red); font-weight: bold; font-size: 16px; }
+
+        /* 手牌区 (最多5张横向平铺) */
+        #hand-area {
+            flex: 1; display: flex; justify-content: center; align-items: center; gap: 12px; /* 适当的间距让5张牌不重叠 */
+        }
+        .card {
+            width: 110px; height: 160px; border: var(--border-thick); background: var(--bg-color);
+            padding: 8px; display: flex; flex-direction: column;
+            box-shadow: 4px 4px 0px var(--ink-black); cursor: pointer; transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-15px); }
+        .card-header { font-weight: bold; border-bottom: var(--border-thin); padding-bottom: 3px; margin-bottom: 5px; font-size: 13px; text-align: center;}
+        .card-desc { font-size: 10px; flex: 1; line-height: 1.2;}
+        .card-cost { text-align: center; font-weight: bold; background: var(--ink-black); color: #fff; padding: 2px 0; margin-top: auto; font-size: 11px;}
+
+        /* 弃牌/结束回合区 */
+        #action-area {
+            width: 200px; border-left: var(--border-thick); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 20px; padding: 15px;
+        }
+        .discard-box {
+            width: 70px; height: 90px; border: 2px dashed var(--ink-black);
+            display: flex; align-items: center; justify-content: center; font-size: 12px; color: #666;
+        }
+        .end-turn-btn {
+            width: 100%; padding: 12px 0; background: var(--ink-black); color: #fff;
+            border: none; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 4px 4px 0px var(--accent-red);
+        }
+        .end-turn-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px var(--accent-red); }
+
+    </style>
+</head>
+<body>
+
+    <!-- 顶部资源 HUD -->
+    <header id="hud">
+        <div class="stat-group">
+            <div class="stat-box">案件: #01 盗窃案</div>
+            <div class="stat-box">阶段: 第 2 / 5 回合 [法官回合]</div>
+        </div>
+        <div class="stat-group">
+            <div class="stat-box">权威: 40/100</div>
+            <div class="stat-box">金钱: ¥2000</div>
+            <div class="stat-box danger">寿命: 24月</div>
+            <div class="stat-box danger">压力: 70/100</div>
+        </div>
+    </header>
+
+    <!-- 主舞台区域 -->
+    <div id="main-stage">
+        
+        <!-- 左侧：原告 -->
+        <div id="left-zone">
+            <div class="portrait-box">
+                <div class="avatar">🏛️</div>
+                <b>原告检察官</b>
+                <span style="font-size: 11px; margin-top:5px;">[点击查看详情]</span>
+            </div>
+            <div id="log-drawer">📝 庭审日志</div>
+        </div>
+
+        <!-- 中央：被告 + 真实天平 + 证据桌 -->
+        <div id="center-zone">
+            <div id="defendant-area">
+                <div class="portrait-box" style="height: 100px; width: 120px;">
+                    <div class="avatar" style="width: 40px; height: 40px; font-size: 16px;">👤</div>
+                    <b style="font-size: 14px;">被告: 小偷</b>
+                </div>
+            </div>
+
+            <!-- ⚖️ 具象化的物理天平 UI -->
+            <div id="scale-container">
+                <div class="scale-base"></div>
+                <!-- 修改 rotate 值来改变天平倾斜度，这里设为偏向右侧有罪 8deg -->
+                <div class="scale-beam">
+                    
+                    <!-- 左托盘 (无罪) -->
+                    <div class="scale-pan-container pan-left">
+                        <div class="scale-pan-bottom">
+                            <!-- 放1个黑色砝码 -->
+                            <div class="weight-box"></div> 
+                        </div>
+                    </div>
+
+                    <!-- 右托盘 (有罪) -->
+                    <div class="scale-pan-container pan-right">
+                        <div class="scale-pan-bottom">
+                            <!-- 放3个红色砝码代表压力大 -->
+                            <div class="weight-box red"></div>
+                            <div class="weight-box red"></div>
+                            <div class="weight-box red"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="scale-labels">
+                <span>← 偏无罪 (3票)</span>
+                <span style="color:var(--accent-red);">偏有罪 (8票) →</span>
+            </div>
+
+            <!-- 证据队列 -->
+            <div id="played-cards-queue" style="margin-top: 15px;">
+                <span style="position: absolute; top: -10px; background: var(--bg-color); padding: 0 10px; font-weight: bold; font-size: 12px; border: var(--border-thin);">本回合证物桌</span>
+                
+                <div class="card">
+                    <div class="card-header">决定性证据</div>
+                    <div class="card-desc">原告出示。<br>天平新增 1 个有罪砝码。</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">合理怀疑</div>
+                    <div class="card-desc">被告出示。<br>打翻 1 个有罪砝码。</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：陪审团 6x3 (18格) -->
+        <div id="right-zone">
+            <h3 style="margin-bottom: 8px; border-bottom: var(--border-thin); padding-bottom: 5px; font-size: 14px;">陪审团席 (18人上限)</h3>
+            <div class="jury-grid">
+                <!-- 模拟 18 个格子 -->
+                <div class="juror-slot active"><div class="leaning-badge danger">+5</div><strong>甲</strong><br>狂躁</div>
+                <div class="juror-slot"><div class="leaning-badge">-2</div><strong>乙</strong><br>煽动</div>
+                <div class="juror-slot"><strong>丙</strong><br>社恐</div>
+                
+                <div class="juror-slot"><strong>丁</strong><br>中立</div>
+                <div class="juror-slot"><strong>戊</strong><br>医生</div>
+                <div class="juror-slot empty">[ 空位 ]</div>
+                
+                <div class="juror-slot empty">[ 空位 ]</div>
+                <div class="juror-slot"><strong>己</strong><br>贵族</div>
+                <div class="juror-slot"><strong>庚</strong><br>中立</div>
+                
+                <div class="juror-slot"><strong>辛</strong><br>邪教</div>
+                <div class="juror-slot empty">[ 空位 ]</div>
+                <div class="juror-slot"><strong>壬</strong><br>中立</div>
+                
+                <div class="juror-slot"><strong>癸</strong><br>中立</div>
+                <div class="juror-slot empty">[ 空位 ]</div>
+                <div class="juror-slot empty">[ 空位 ]</div>
+                
+                <div class="juror-slot empty">[ 空位 ]</div>
+                <div class="juror-slot"><strong>子</strong><br>中立</div>
+                <div class="juror-slot"><strong>丑</strong><br>小孩</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部：法官操作区 -->
+    <div id="judge-zone">
+        <!-- 抽牌与药片 -->
+        <div id="draw-area">
+            <div class="pill-counter">💊 药片: 2/5</div>
+            <div class="deck-box" title="牌库剩余: 12张"></div>
+            <span style="font-size: 11px; font-weight: bold;">牌库 (12)</span>
+        </div>
+
+        <!-- 法官手牌 (展示满编 5 张卡牌，完美平铺) -->
+        <div id="hand-area">
+            <div class="card">
+                <div class="card-header">敲锤禁言</div>
+                <div class="card-desc">移除对方本回合刚出的一张牌。</div>
+                <div class="card-cost">消耗: 1 手牌</div>
+            </div>
+            <div class="card">
+                <div class="card-header">逻辑推演</div>
+                <div class="card-desc">使 1 名中立陪审员倾向清零。</div>
+                <div class="card-cost">免费</div>
+            </div>
+            <div class="card">
+                <div class="card-header">施威</div>
+                <div class="card-desc">对一名陪审员施加极强压迫。</div>
+                <div class="card-cost">免费</div>
+            </div>
+            <div class="card">
+                <div class="card-header" style="color:var(--accent-red)">精神亢奋</div>
+                <div class="card-desc">本回合下一张卡牌效果翻倍。</div>
+                <div class="card-cost">消耗: 1 药片</div>
+            </div>
+            <div class="card">
+                <div class="card-header" style="color:var(--accent-red)">权威抹除</div>
+                <div class="card-desc">无视回合，直接推翻场上 1 份证据。</div>
+                <div class="card-cost" style="background:var(--accent-red)">消耗: 20 权威</div>
+            </div>
+        </div>
+
+        <!-- 弃牌与结算 -->
+        <div id="action-area">
+            <div class="discard-box" title="点击查看">弃牌<br>(3)</div>
+            <button class="end-turn-btn">敲下法槌<br>(结束回合)</button>
+        </div>
+    </div>
+
+</body>
+</html>

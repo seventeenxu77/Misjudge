@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MisJudge</title>
+    <style>
+      /* 启动占位：盖住「JS 下载/解析 + Vue 挂载前」的纯白屏。
+         此时 tokens.css 尚未加载 → 用 paper-noir 字面色值；
+         Vue mount('#app') 会自动清空本节点，无缝过渡到 LoadingScreen。 */
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        background: #f4f1ea;
+        font-family: 'Courier New', Courier, monospace;
+        color: #111111;
+      }
+      #boot-loader .boot-title {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: 7px;
+        text-shadow: 4px 4px 0 #c1292e;
+      }
+      #boot-loader .boot-dots {
+        display: flex;
+        gap: 8px;
+      }
+      #boot-loader .boot-dots span {
+        width: 12px;
+        height: 12px;
+        background: #111111;
+        animation: boot-blink 1s infinite ease-in-out;
+      }
+      #boot-loader .boot-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      #boot-loader .boot-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes boot-blink {
+        0%,
+        100% {
+          opacity: 0.2;
+          transform: translateY(0);
+        }
+        50% {
+          opacity: 1;
+          transform: translateY(-5px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="boot-loader">
+        <div class="boot-title">MISJUDGE</div>
+        <div class="boot-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
